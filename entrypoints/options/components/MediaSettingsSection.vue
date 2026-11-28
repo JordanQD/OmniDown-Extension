@@ -60,12 +60,6 @@ const { t } = useI18n();
             @update:value="emit('change', { quickDownload: $event })"
         /></NFormItem>
         <p class="settings-hint">{{ t('media_settings_quick_hint') }}</p>
-        <NFormItem class="settings-row" :show-feedback="false" :label="t('media_settings_deep')"
-          ><NSwitch
-            :value="value.alwaysDeepSearch"
-            @update:value="emit('change', { alwaysDeepSearch: $event })"
-        /></NFormItem>
-        <p class="settings-hint">{{ t('media_settings_deep_hint') }}</p>
         <NFormItem :label="t('media_settings_name_from')"
           ><NSelect
             :value="value.nameFrom"

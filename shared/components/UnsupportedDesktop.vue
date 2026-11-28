@@ -51,7 +51,7 @@ const { t } = useI18n();
         :size="layout === 'page' ? 'tiny' : 'small'"
         type="primary"
         tag="a"
-        href="https://github.com/AnInsomniacy/rayburst/releases"
+        href="https://github.com/JordanQD/OmniDown"
         target="_blank"
         rel="noopener noreferrer"
       >

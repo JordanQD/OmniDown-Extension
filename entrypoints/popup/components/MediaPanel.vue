@@ -22,18 +22,13 @@ import {
   type MediaList,
 } from '@/lib/media/messages';
 import { mediaFailureKey, mediaSize } from '@/lib/media/presentation';
-import {
-  countMediaResources,
-  groupMediaResources,
-  isMediaResource,
-  trackCollection,
-} from '@/lib/media/resources';
+import { countMediaResources, groupMediaResources, isMediaResource } from '@/lib/media/resources';
 import { useI18n } from '@/shared/i18n/engine';
 import { usePolling } from '@/shared/use-polling';
 import { MEDIA_SESSION_KEY, parseMediaSettings, parseDownloadSettings } from '@/lib/schema';
 import { loadSnapshot } from '@/lib/storage';
 import MediaSelection from './MediaSelection.vue';
-import MediaTools from './MediaTools.vue';
+import MediaControls from './MediaControls.vue';
 import MediaPreview from './MediaPreview.vue';
 import CollapsePanel from '@/shared/components/CollapsePanel.vue';
 import {
@@ -122,7 +117,7 @@ const expandedGroups = ref(new Set<string>());
 const groupKey = (item: MediaItem) => `${item.tabId}:${item.frameId}:${item.documentId}`;
 type Row =
   | { key: string; item: MediaItem; member: boolean; group?: undefined }
-  | { key: string; group: MediaItem[]; collection?: MediaItem; item?: undefined };
+  | { key: string; group: MediaItem[]; item?: undefined };
 const rows = computed<Row[]>(() => {
   const entries = groupMediaResources(filtered.value);
   return [
@@ -132,7 +127,7 @@ const rows = computed<Row[]>(() => {
     if (!Array.isArray(entry)) return [{ key: entry.id, item: entry, member: false }];
     const key = groupKey(entry[0]!);
     return [
-      { key, group: entry, collection: trackCollection(entry, state.value?.items ?? []) },
+      { key, group: entry },
       ...(expandedGroups.value.has(key)
         ? entry.map((item) => ({ key: item.id, item, member: true }))
         : []),
@@ -156,20 +151,6 @@ function toggleVisible() {
   const value = !allVisibleChecked.value;
   visibleItems.value.forEach((item) => toggle(item.id, value));
 }
-const mergeable = computed(() => {
-  const items = filtered.value.filter((item) => checked.value.has(item.id));
-  return (
-    !allTabs.value &&
-    items.length > 1 &&
-    items.every(
-      (item) =>
-        ['file', 'fragment', 'subtitle'].includes(item.kind) &&
-        item.method === 'GET' &&
-        item.frameId === items[0]!.frameId &&
-        item.documentId === items[0]!.documentId,
-    )
-  );
-});
 function toggleGroup(key: string) {
   const next = new Set(expandedGroups.value);
   if (!next.delete(key)) next.add(key);
@@ -179,14 +160,6 @@ function groupSize(group: MediaItem[]) {
   return group.every((item) => item.size !== null)
     ? group.reduce((sum, item) => sum + (item.size ?? 0), 0)
     : null;
-}
-async function inspectTracks(group: MediaItem[], download = false) {
-  const id = await merge(
-    group.map((item) => item.id),
-    false,
-    group[0]!.tabId,
-  );
-  if (id && download && preferences.value.quickDownload) downloadIntent.value = id;
 }
 const scopes = computed(() => [
   { value: 'current', label: t('resources_current') },
@@ -283,14 +256,14 @@ async function select(item: MediaItem) {
   downloadIntent.value = '';
   selectedId.value = item.id;
   if (
-    ['hls', 'dash', 'collection'].includes(item.kind) &&
+    ['hls', 'dash'].includes(item.kind) &&
     (!item.operation || ['submitted', 'cancelled', 'failed'].includes(item.operation.state))
   )
     await command({ type: 'MEDIA_PROBE', tabId: item.tabId, candidateId: item.id });
 }
 async function download(item: MediaItem) {
   if (rowBusy.value.has(item.id)) return;
-  if (['hls', 'dash', 'collection'].includes(item.kind)) {
+  if (['hls', 'dash'].includes(item.kind)) {
     await select(item);
     if (preferences.value.quickDownload) downloadIntent.value = item.id;
   } else await command({ type: 'MEDIA_DOWNLOAD_FILE', tabId: item.tabId, candidateId: item.id });
@@ -336,7 +309,7 @@ function rowActions(item: MediaItem) {
       secondary: true,
       run: () => copy(item.url),
     },
-    ...(['hls', 'dash', 'collection'].includes(item.kind)
+    ...(['hls', 'dash'].includes(item.kind)
       ? [
           {
             key: 'inspect',
@@ -419,26 +392,6 @@ async function batch(action: 'download' | 'copy' | 'clear') {
     for (const item of items)
       await command({ type: 'MEDIA_CLEAR', tabId: item.tabId, candidateId: item.id });
 }
-async function merge(ids: string[], sequence: boolean, tab = tabId.value) {
-  if (tab === undefined || busy.value) return;
-  busy.value = true;
-  try {
-    const result: unknown = await browser.runtime.sendMessage({
-      type: 'MEDIA_MERGE',
-      tabId: tab,
-      ids,
-      sequence,
-    });
-    if (result && typeof result === 'object' && 'id' in result && typeof result.id === 'string') {
-      await refresh();
-      selectedId.value = result.id;
-      return result.id;
-    }
-    error.value = 'media_unsupported';
-  } finally {
-    busy.value = false;
-  }
-}
 function copy(url: string) {
   void navigator.clipboard.writeText(url);
 }
@@ -448,12 +401,6 @@ const actions = computed(() => [
   { key: 'all', label: t('resources_select_all') },
   { key: 'invert', label: t('resources_invert') },
   { key: 'copy', label: t('resources_copy'), disabled: !checked.value.size },
-  { key: 'merge', label: t('resources_merge'), disabled: !checked.value.size || allTabs.value },
-  {
-    key: 'sequence',
-    label: t('resources_sequence'),
-    disabled: !checked.value.size || allTabs.value,
-  },
   { key: 'clear', label: t('media_clear'), disabled: !checked.value.size },
 ]);
 function action(value: string) {
@@ -463,8 +410,6 @@ function action(value: string) {
   else if (value === 'all') visibleItems.value.forEach((item) => toggle(item.id, true));
   else if (value === 'invert')
     visibleItems.value.forEach((item) => toggle(item.id, !checked.value.has(item.id)));
-  else if (value === 'merge' || value === 'sequence')
-    void merge([...checked.value], value === 'sequence');
   else if (value === 'copy' || value === 'clear') void batch(value);
 }
 async function openPage() {
@@ -611,11 +556,10 @@ onUnmounted(() => {
         </header>
         <CollapsePanel v-if="!split" :open="toolsOpen"
           ><div class="resource-tools">
-            <MediaTools
+            <MediaControls
+              v-if="tabId !== undefined"
               :tab-id="selected?.tabId ?? tabId"
-              :source="selected"
               :active="toolsOpen"
-              @created="refresh().then(() => (selectedId = $event))"
             /></div
         ></CollapsePanel>
       </div>
@@ -637,7 +581,6 @@ onUnmounted(() => {
                 selectedId = '';
                 downloadIntent = '';
               "
-              @advanced="toolsOpen = true"
               @inspect="
                 command({ type: 'MEDIA_PROBE', tabId: selected.tabId, candidateId: selected.id })
               "
@@ -732,24 +675,21 @@ onUnmounted(() => {
                     <span class="resource-tracks-icon" aria-hidden="true"
                       ><NIcon :size="18"><FilmOutline /></NIcon
                     ></span>
-                    <button class="resource-title" @click="inspectTracks(row.group)">
+                    <button
+                      class="resource-title"
+                      :aria-expanded="expandedGroups.has(row.key)"
+                      @click="toggleGroup(row.key)"
+                    >
                       <strong :title="row.group[0]!.title">{{
-                        row.group[0]!.title || t('media_complete_video')
+                        row.group[0]!.title || t('media_track_files')
                       }}</strong>
                       <span
-                        >{{ t('media_complete_video') }} ·
-                        {{ tSub('media_tracks', [String(row.group.length)]) }} ·
+                        >{{ tSub('media_tracks', [String(row.group.length)]) }} ·
                         {{
                           mediaSize(groupSize(row.group), effectiveLocale, t('media_size_unknown'))
                         }}</span
                       >
                       <small v-if="allTabs">{{ row.group[0]!.title }}</small>
-                      <small v-if="row.collection?.operation?.error">{{
-                        t(mediaFailureKey(row.collection.operation.error))
-                      }}</small>
-                      <small v-else-if="row.collection && sent(row.collection)">{{
-                        t('media_submitted')
-                      }}</small>
                     </button>
                     <div class="row-actions">
                       <NTooltip trigger="hover">
@@ -771,28 +711,6 @@ onUnmounted(() => {
                           </NButton>
                         </template>
                         {{ t('media_track_files') }}
-                      </NTooltip>
-                      <NTooltip trigger="hover">
-                        <template #trigger>
-                          <NButton
-                            size="small"
-                            quaternary
-                            circle
-                            type="primary"
-                            :aria-label="t('media_download')"
-                            :loading="busy"
-                            @click="inspectTracks(row.group, true)"
-                          >
-                            <template #icon
-                              ><NIcon
-                                ><Transition name="icon-swap"
-                                  ><CheckmarkOutline
-                                    v-if="row.collection && sent(row.collection)" /><DownloadOutline
-                                    v-else /></Transition></NIcon
-                            ></template>
-                          </NButton>
-                        </template>
-                        {{ t('media_download') }}
                       </NTooltip>
                     </div>
                   </article>
@@ -913,16 +831,6 @@ onUnmounted(() => {
                 <!-- The right side always holds the batch download; checked rows enable it. -->
                 <TransitionGroup tag="div" name="pop" class="resource-batch">
                   <NButton
-                    v-if="mergeable"
-                    key="merge"
-                    size="small"
-                    secondary
-                    type="primary"
-                    :disabled="busy"
-                    @click="merge([...checked], false)"
-                    >{{ t('resources_merge') }}</NButton
-                  >
-                  <NButton
                     v-if="visibleItems.length > 1 || checkedItems.length"
                     key="download"
                     size="small"
@@ -944,11 +852,10 @@ onUnmounted(() => {
           :aria-label="t('resources_tools')"
         >
           <div class="resource-rail__sheet">
-            <MediaTools
+            <MediaControls
+              v-if="tabId !== undefined"
               :tab-id="selected?.tabId ?? tabId"
-              :source="selected"
               :active="toolsOpen"
-              @created="refresh().then(() => (selectedId = $event))"
             />
           </div>
         </aside>

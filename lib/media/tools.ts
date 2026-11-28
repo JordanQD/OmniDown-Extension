@@ -589,17 +589,12 @@ export function startMediaTools(options: {
         if (command.type === 'MEDIA_FRAME_READY') {
           const tab = await browser.tabs.get(command.tabId);
           if (!tab.url || !options.allowed(tab.url, command.url)) return { ok: true };
-          let session = all[String(command.tabId)];
-          if (session?.automatic && !options.settings().mediaDiscovery.alwaysDeepSearch) {
+          const session = all[String(command.tabId)];
+          if (session?.automatic) {
             await inject(command.tabId, command.frameId, 'stop');
             delete all[String(command.tabId)];
             await browser.storage.session.set({ mediaTools: all });
             return { ok: true };
-          }
-          if (!session && options.settings().mediaDiscovery.alwaysDeepSearch) {
-            session = { id: crypto.randomUUID(), mode: 'deep', automatic: true, streams: {} };
-            all[String(command.tabId)] = session;
-            await browser.storage.session.set({ mediaTools: all });
           }
           if (session && session.mode !== 'stop')
             await inject(command.tabId, command.frameId, session.mode);

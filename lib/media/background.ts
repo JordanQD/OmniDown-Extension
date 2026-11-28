@@ -129,7 +129,7 @@ export function startMediaBackground(options: {
       enabled: settings.mediaDiscovery.enabled,
       excluded: !mediaSiteAllowed(settings.mediaDiscovery, tab.url ?? ''),
       items: state.candidates
-        .filter((item) => item.tabId === tabId)
+        .filter((item) => item.tabId === tabId && item.kind !== 'collection')
         .map(({ context, ...candidate }) => {
           const operation = state.operations.find((item) => item.candidateId === candidate.id);
           const view = operation

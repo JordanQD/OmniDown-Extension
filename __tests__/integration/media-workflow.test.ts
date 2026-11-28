@@ -23,7 +23,7 @@ async function fixture() {
   let key = 'connection-one';
   const settings = parseDownloadSettings({ forwardCookies: false });
   vi.spyOn(client, 'mediaCapabilities').mockResolvedValue({
-    product: 'rayburst',
+    product: 'omnidown',
     protocolVersion: 2,
     sourceKinds: ['hls', 'dash'],
     requestContexts: true,

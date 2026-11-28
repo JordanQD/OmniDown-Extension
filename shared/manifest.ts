@@ -39,7 +39,7 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
     ...(browser !== 'firefox' ? { minimum_chrome_version: '132' } : {}),
     // One session writer; private resources remain scoped by native tab/document/store IDs.
     incognito: 'spanning' as const,
-    name: '__MSG_ext_name__',
+    name: 'OmniDown Connect',
     description: '__MSG_ext_description__',
     default_locale: 'en',
     ...(browser !== 'firefox' && mode !== 'store' ? { key: CHROMIUM_EXTENSION_PUBLIC_KEY } : {}),
@@ -48,7 +48,7 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
     host_permissions: [...LOOPBACK_HOST_PERMISSIONS, ...BROAD_DOWNLOAD_ORIGINS],
     optional_host_permissions: [],
     ...(browser === 'firefox'
-      ? { sidebar_action: { default_panel: 'media.html', default_title: 'Rayburst' } }
+      ? { sidebar_action: { default_panel: 'media.html', default_title: 'OmniDown' } }
       : { side_panel: { default_path: 'media.html' } }),
     ...(browser === 'firefox'
       ? {

@@ -21,7 +21,7 @@ const stat = {
   numStoppedTotal: '0',
 };
 
-const RAYBURST = { product: 'rayburst', status: 'ok', version: '4.1.0' };
+const RAYBURST = { product: 'omnidown', status: 'ok', version: '4.1.0' };
 const MOTRIX_NEXT = { status: 'ok', version: '3.9.9' };
 
 function requestAt(index = 0): Request {
@@ -49,7 +49,7 @@ function desktop(routes: Record<string, () => Response | Promise<Response>>) {
     '/ping': () => new Response(JSON.stringify(RAYBURST)),
     '/version': () => new Response(JSON.stringify({ app: '4.1.0', engine: 'running' })),
     '/downloads/capabilities': () =>
-      new Response(JSON.stringify({ product: 'rayburst', protocolVersion: 3 })),
+      new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 3 })),
   };
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
     const path = new URL((input as Request).url).pathname;
@@ -70,7 +70,7 @@ describe('DesktopApiClient', () => {
 
   it('preserves the desktop version when its engine is unavailable', async () => {
     const result = await checkConnection({
-      ping: async () => ({ product: 'rayburst', version: '4.0.0' }),
+      ping: async () => ({ product: 'omnidown', version: '4.0.0' }),
       getStat: async () => {
         throw new ApiEngineError('engine_unavailable');
       },
@@ -89,7 +89,7 @@ describe('DesktopApiClient', () => {
         }),
     );
     await expect(client.checkReady()).rejects.toThrow();
-    await expect(client.downloadProtocol('rayburst')).rejects.toMatchObject({
+    await expect(client.downloadProtocol('omnidown')).rejects.toMatchObject({
       name: 'ApiEngineStartingError',
     });
   });
@@ -99,7 +99,7 @@ describe('DesktopApiClient', () => {
     client = new DesktopApiClient({ port: 29110, secret: 'secret' }, identified);
     desktop({ '/stat': () => new Promise<Response>(() => {}) });
     await expect(client.checkReady()).resolves.toBe(true);
-    expect(identified).toHaveBeenCalledWith({ product: 'rayburst', version: '4.1.0', protocol: 3 });
+    expect(identified).toHaveBeenCalledWith({ product: 'omnidown', version: '4.1.0', protocol: 3 });
     expect(
       vi.mocked(fetch).mock.calls.some(([input]) => (input as Request).url.endsWith('/stat')),
     ).toBe(false);
@@ -139,14 +139,14 @@ describe('DesktopApiClient', () => {
     expect(requestAt().url).toBe('http://192.168.1.20:29110/ping');
   });
 
-  it('identifies every supported desktop and rejects the rest', async () => {
+  it('identifies OmniDown and rejects Motrix Next, Rayburst, and unknown products', async () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(new Response(JSON.stringify(MOTRIX_NEXT)))
       .mockResolvedValueOnce(new Response(JSON.stringify(RAYBURST)))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ ...RAYBURST, product: 'other' })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...RAYBURST, product: 'rayburst' })))
       .mockResolvedValueOnce(new Response(JSON.stringify({ status: 'ok' })));
-    await expect(client.ping()).resolves.toEqual({ product: 'motrix-next', version: '3.9.9' });
-    await expect(client.ping()).resolves.toEqual({ product: 'rayburst', version: '4.1.0' });
+    await expect(client.ping()).rejects.toBeInstanceOf(ApiCompatibilityError);
+    await expect(client.ping()).resolves.toEqual({ product: 'omnidown', version: '4.1.0' });
     await expect(client.ping()).rejects.toBeInstanceOf(ApiCompatibilityError);
     // A malformed answer is no evidence of any particular desktop.
     await expect(client.ping()).rejects.not.toBeInstanceOf(ApiCompatibilityError);
@@ -156,18 +156,18 @@ describe('DesktopApiClient', () => {
     vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ product: 'rayburst', protocolVersion: 2, filenameHints: true }),
+          JSON.stringify({ product: 'omnidown', protocolVersion: 2, filenameHints: true }),
         ),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify({ product: 'rayburst', protocolVersion: 4 })),
+        new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 4 })),
       )
       .mockResolvedValueOnce(new Response('Missing endpoint', { status: 404 }));
     await expect(client.downloadProtocol('motrix-next')).resolves.toBe(1);
     expect(fetch).not.toHaveBeenCalled();
-    await expect(client.downloadProtocol('rayburst')).resolves.toBe(2);
-    await expect(client.downloadProtocol('rayburst')).rejects.toBeInstanceOf(ApiCompatibilityError);
-    await expect(client.downloadProtocol('rayburst')).rejects.toBeInstanceOf(ApiCompatibilityError);
+    await expect(client.downloadProtocol('omnidown')).resolves.toBe(2);
+    await expect(client.downloadProtocol('omnidown')).rejects.toBeInstanceOf(ApiCompatibilityError);
+    await expect(client.downloadProtocol('omnidown')).rejects.toBeInstanceOf(ApiCompatibilityError);
   });
 
   it('uses the configured port and keeps ping unauthenticated', async () => {
@@ -210,7 +210,7 @@ describe('DesktopApiClient', () => {
     expect(add.method).toBe('POST');
     expect(add.headers.get('authorization')).toBe('Bearer secret');
     await expect(jsonBody(add)).resolves.toEqual(payload);
-    expect(identified).toHaveBeenCalledWith({ product: 'rayburst', version: '4.1.0', protocol: 3 });
+    expect(identified).toHaveBeenCalledWith({ product: 'omnidown', version: '4.1.0', protocol: 3 });
   });
 
   it('hands Rayburst 4.0 a request ID and reads its answers as the current ones', async () => {
@@ -223,7 +223,7 @@ describe('DesktopApiClient', () => {
       '/ping': () => new Response(JSON.stringify({ ...RAYBURST, version: '4.0.1' })),
       '/downloads/capabilities': () =>
         new Response(
-          JSON.stringify({ product: 'rayburst', protocolVersion: 2, filenameHints: true }),
+          JSON.stringify({ product: 'omnidown', protocolVersion: 2, filenameHints: true }),
         ),
       '/add': () => new Response(JSON.stringify({ id: 'echo', ...answers.shift() })),
     });
@@ -236,7 +236,7 @@ describe('DesktopApiClient', () => {
     expect(body).toEqual({ id: expect.stringMatching(/^[0-9a-f-]{36}$/), ...legacyFields });
   });
 
-  it('hands Motrix Next the fields it reads without asking for capabilities', async () => {
+  it('never hands a download to Motrix Next', async () => {
     const identified = vi.fn();
     client = new DesktopApiClient({ port: 29110, secret: 'secret' }, identified);
     desktop({
@@ -244,17 +244,11 @@ describe('DesktopApiClient', () => {
       '/add': () => new Response(JSON.stringify({ action: 'queued' })),
     });
 
-    await expect(client.addDownload(payload)).resolves.toEqual({ action: 'added', gid: '' });
-    const { filenameSource: _source, ...motrixFields } = legacyFields;
-    await expect(jsonBody(requestTo('/add'))).resolves.toEqual(motrixFields);
+    await expect(client.addDownload(payload)).rejects.toBeInstanceOf(ApiCompatibilityError);
     expect(
       vi.mocked(fetch).mock.calls.map(([input]) => new URL((input as Request).url).pathname),
-    ).toEqual(['/ping', '/add']);
-    expect(identified).toHaveBeenCalledWith({
-      product: 'motrix-next',
-      version: '3.9.9',
-      protocol: 1,
-    });
+    ).toEqual(['/ping']);
+    expect(identified).not.toHaveBeenCalled();
   });
 
   it('rejects another product before submitting a download', async () => {
@@ -306,7 +300,7 @@ describe('DesktopApiClient', () => {
         ...(ping.version === '4.0.1'
           ? {
               '/downloads/capabilities': () =>
-                new Response(JSON.stringify({ product: 'rayburst', protocolVersion: 2 })),
+                new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 2 })),
             }
           : {}),
         '/add': () => new Response(JSON.stringify(answer)),
@@ -352,15 +346,18 @@ describe('DesktopApiClient', () => {
     const identified = vi.fn();
     client = new DesktopApiClient({ port: 29110, secret: 'secret' }, identified);
     vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(new Response(JSON.stringify(MOTRIX_NEXT)))
-      .mockResolvedValueOnce(new Response(JSON.stringify(stat)))
+      .mockResolvedValueOnce(new Response(JSON.stringify(RAYBURST)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ app: '4.1.0', engine: 'running' })))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 3 })),
+      )
       .mockResolvedValueOnce(new Response('Unavailable', { status: 503 }));
 
     await expect(client.isReady()).resolves.toBe(true);
     expect(identified).toHaveBeenCalledWith({
-      product: 'motrix-next',
-      version: '3.9.9',
-      protocol: 1,
+      product: 'omnidown',
+      version: '4.1.0',
+      protocol: 3,
     });
     await expect(client.isReady()).resolves.toBe(false);
   });
@@ -373,7 +370,7 @@ describe('DesktopApiClient', () => {
       const path = new URL(request.url).pathname;
       if (path === '/ping') return new Response(JSON.stringify(RAYBURST));
       if (path === '/downloads/capabilities')
-        return new Response(JSON.stringify({ product: 'rayburst', protocolVersion: 3 }));
+        return new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 3 }));
       signals.push(request.signal);
       return new Promise<Response>(() => {});
     });
@@ -399,7 +396,7 @@ describe('DesktopApiClient', () => {
     desktop({
       '/downloads/capabilities': async () => {
         await gate;
-        return new Response(JSON.stringify({ product: 'rayburst', protocolVersion: 3 }));
+        return new Response(JSON.stringify({ product: 'omnidown', protocolVersion: 3 }));
       },
       '/add': () => new Response(JSON.stringify({ action: 'added', gid: 'owned' })),
     });

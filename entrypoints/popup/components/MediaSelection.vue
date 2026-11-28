@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import {
-  NAlert,
-  NEmpty,
-  NButton,
-  NForm,
-  NFormItem,
-  NIcon,
-  NInputNumber,
-  NSelect,
-  NSpin,
-} from 'naive-ui';
+import { NAlert, NEmpty, NButton, NForm, NFormItem, NIcon, NSelect, NSpin } from 'naive-ui';
 import { ChevronBackOutline } from '@vicons/ionicons5';
 import type { MediaItem } from '@/lib/media/messages';
 import { selectionError, type MediaSelection, type MediaTrack } from '@/lib/media/contracts';
@@ -31,7 +21,6 @@ const emit = defineEmits<{
   cancel: [];
   submit: [selection: MediaSelection];
   back: [];
-  advanced: [];
 }>();
 const operation = computed(() => props.item.operation);
 const presentation = computed(() =>
@@ -124,7 +113,7 @@ const pending = computed(
 );
 const canInspect = computed(
   () =>
-    ['hls', 'dash', 'collection'].includes(props.item.kind) &&
+    ['hls', 'dash'].includes(props.item.kind) &&
     (!operation.value || ['failed', 'cancelled'].includes(operation.value.state)),
 );
 const unsupported = computed(() => props.item.kind === 'embedded' || props.item.method !== 'GET');
@@ -238,43 +227,6 @@ function submit() {
           ><template #empty><NEmpty :description="i18n('media_none')" /></template
         ></NSelect>
       </NFormItem>
-      <NFormItem
-        v-if="!presentation.live && presentation.kind !== 'collection'"
-        :label="i18n('resources_start_time')"
-      >
-        <NInputNumber
-          :value="form.startTimeSeconds ?? 0"
-          :min="0"
-          :max="31536000"
-          :precision="0"
-          @update:value="form.startTimeSeconds = $event ?? 0"
-        />
-      </NFormItem>
-      <NFormItem
-        v-if="!presentation.live && presentation.kind !== 'collection'"
-        :label="i18n('resources_end_time')"
-      >
-        <NInputNumber
-          :value="form.endTimeSeconds ?? 0"
-          :min="0"
-          :max="31536000"
-          :precision="0"
-          @update:value="form.endTimeSeconds = $event ?? 0"
-        />
-      </NFormItem>
-      <NFormItem v-if="presentation.live" :label="i18n('media_record_limit')">
-        <NInputNumber
-          :value="form.recordTimeSeconds"
-          :min="0"
-          :max="31536000"
-          :precision="0"
-          :aria-label="i18n('media_record_limit')"
-          @update:value="form.recordTimeSeconds = $event ?? 0"
-        />
-      </NFormItem>
-      <p v-if="presentation.live" class="media-meta">
-        {{ i18n('media_record_hint') }}
-      </p>
       <NAlert v-if="invalid" type="warning" :show-icon="false" role="alert">{{
         i18n('media_invalid')
       }}</NAlert>
@@ -290,14 +242,6 @@ function submit() {
         </template>
         {{ i18n('media_back') }}
       </NButton>
-      <NButton
-        v-if="['hls', 'dash'].includes(item.kind)"
-        size="small"
-        quaternary
-        class="media-back"
-        @click="emit('advanced')"
-        >{{ i18n('resources_key') }} / {{ i18n('resources_manifest') }}</NButton
-      >
       <span class="media-actions__space" />
       <template v-if="ready && presentation">
         <NButton size="small" :disabled="busy" @click="emit('cancel')">{{

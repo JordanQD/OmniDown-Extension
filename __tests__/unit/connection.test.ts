@@ -18,7 +18,7 @@ function mockClient(overrides: {
       overrides.ping ??
       vi
         .fn<() => Promise<PingResponse>>()
-        .mockResolvedValue({ product: 'rayburst', version: '4.1.0' }),
+        .mockResolvedValue({ product: 'omnidown', version: '4.1.0' }),
     downloadProtocol: vi.fn().mockResolvedValue(3),
     getStat:
       overrides.getStat ??

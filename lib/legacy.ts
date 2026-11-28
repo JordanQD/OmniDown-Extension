@@ -25,7 +25,7 @@ export const MOTRIX_NEXT_LINK = 'motrixnext://';
 /** Names an older desktop for the upgrade hint; `null` for a current one. */
 export function legacyDesktopName(desktop: DesktopIdentity): string | null {
   if (desktop.protocol === 3) return null;
-  return `${desktop.product === 'motrix-next' ? 'Motrix Next' : 'Rayburst'} ${desktop.version}`;
+  return `${desktop.product === 'motrix-next' ? 'Motrix Next' : 'OmniDown'} ${desktop.version}`;
 }
 
 /** Motrix Next answered `/ping` with only a status and its version. */

@@ -78,16 +78,11 @@ describe('activateDesktop', () => {
 });
 
 describe('desktop selection', () => {
-  it('tries the desktop that answered last first, and Rayburst when none did', () => {
-    const both = [NATIVE_MESSAGING_HOST, MOTRIX_NEXT_NATIVE_HOST];
-    expect(nativeHosts(3, false)).toEqual(both);
-    expect(nativeHosts(null, false)).toEqual(both);
-    expect(nativeHosts(1, false)).toEqual([MOTRIX_NEXT_NATIVE_HOST, NATIVE_MESSAGING_HOST]);
-    // Motrix Next's host does not admit the Firefox add-on.
-    expect(nativeHosts(1, true)).toEqual(RAYBURST);
-    expect(nativeHosts(2, true)).toEqual(RAYBURST);
-    expect(desktopLink(1)).toBe('motrixnext://');
-    expect(desktopLink(null)).toBe('rayburst://');
+  it('only selects the OmniDown activation host and link', () => {
+    expect(nativeHosts(3, false)).toEqual([NATIVE_MESSAGING_HOST]);
+    expect(nativeHosts(1, true)).toEqual([NATIVE_MESSAGING_HOST]);
+    expect(desktopLink(1)).toBe('omnidown://open');
+    expect(desktopLink(null)).toBe('omnidown://open');
   });
 
   it('tells activation failures from readiness failures', () => {

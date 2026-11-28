@@ -1,3 +1,10 @@
+> **OmniDown Connect** — This branch accepts the desktop product ID `omnidown`.
+> Start OmniDown with the updated Extension API and enter the port and API secret
+> shown in Advanced settings. The default port is 16800. This local build supports
+> ordinary download handoff, popup task controls, and HLS/DASH on-demand inspection
+> and download. Launch OmniDown before connecting. For a local smoke test, play
+> a video, inspect its source, confirm the tracks, and check for one desktop task.
+
 <div align="center">
   <img src="docs/brand/banner.png" alt="Rayburst Connect — Redefining the companion browser extension" width="800" />
   <p>Send browser downloads and media to <a href="https://github.com/AnInsomniacy/rayburst">Rayburst</a>.</p>
@@ -16,11 +23,11 @@
 
 </div>
 
-> Requires Rayburst 4 or later on the same Windows, macOS or Linux computer. Configure the desktop Extension API port and secret in the extension settings.
+> This fork requires OmniDown on the same Windows computer.
 
 ## Features
 
-- **Page media discovery** — Detect HLS/DASH manifests and audio/video sources without interrupting playback. Inspect and choose native tracks from the extension's Sniffer tab, sidebar or full-page workspace through Rayburst's [media API](docs/MEDIA_API.md). See [scope and local testing](docs/MEDIA.md).
+- **Page media discovery** — Detect HLS/DASH manifests and audio/video sources without interrupting playback. Inspect on-demand manifests and choose tracks from the extension's Sniffer tab, sidebar or full-page workspace.
 - **Download interception** — Automatically captures browser downloads and routes them to Rayburst for multi-threaded acceleration
 - **Smart filtering** — Ordered checks for interception settings, Alt-click, extension-owned downloads, URL schemes, site rules, MIME types, file extensions, and minimum file size
 - **Alt-click bypass** — Hold Alt while clicking a link to let the browser download it this once
@@ -29,7 +36,6 @@
 - **Magnet & torrent** — `magnet:` URIs and `.torrent` links are captured and routed to Rayburst, which opens the torrent or saves the file as its settings say
 - **Cookie forwarding** — Cookie forwarding is enabled by default for authenticated downloads and uses required cookie and site permissions
 - **Real-time dashboard** — Popup shows live download/upload speeds, task counts and a task list with progress, pause/resume and show-in-folder
-- **Auto-launch** — Activates Rayburst through its allowlisted Native Messaging host, waits for API readiness, then retries
 - **Duplicate notifications** — Alerts when a repeated download request is skipped
 - **Download bar control** — Optionally hides Chrome's native download shelf (Chromium 115+, not available on Firefox)
 - **Dark mode** — System / Light / Dark with 10 Material You color schemes
@@ -38,19 +44,17 @@
 
 ## Installation
 
-### From Browser Stores
+### Upstream Rayburst Connect packages
 
 Install Rayburst Connect from the [Chrome Web Store](https://chromewebstore.google.com/detail/ofeajdebdjajhkmcmamagokecnbephhl), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/loojjolhejmakcdlbidigoniobfanjlb), or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/rayburst-connect/).
 
-### From GitHub Releases
-
-Download `rayburst-connect-x.x.x-chromium-mv3.zip` or `rayburst-connect-x.x.x-firefox-mv3.zip` from [Releases](https://github.com/AnInsomniacy/rayburst-connect/releases), unpack it, then load it as described under [From Source](#from-source). If no Rayburst Connect package is available yet, build from source below.
+Upstream also provides browser archives on its [Releases page](https://github.com/AnInsomniacy/rayburst-connect/releases). To connect to OmniDown, build this fork using the steps below.
 
 ### From Source
 
 ```bash
-git clone https://github.com/AnInsomniacy/rayburst-connect.git
-cd rayburst-connect
+git clone -b connect-v2 https://github.com/JordanQD/OmniDown-Extension.git
+cd OmniDown-Extension
 pnpm install
 
 # Chrome / Edge
@@ -91,7 +95,7 @@ Then load the unpacked extension:
 
 <br>
 
-Yes. This extension sends downloads to the Rayburst desktop app via its HTTP API on `127.0.0.1:29110`. Without the desktop app running, the extension will show a "Disconnected" status and cannot process downloads.
+Yes. This fork sends downloads to OmniDown via its HTTP API on `127.0.0.1:16800` by default. Launch OmniDown before connecting.
 
 </details>
 

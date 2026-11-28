@@ -120,7 +120,7 @@ export const MediaPresentationSchema = z
   });
 
 export const MediaCapabilitiesSchema = z.strictObject({
-  product: z.literal('rayburst'),
+  product: z.literal('omnidown'),
   protocolVersion: z.literal(MEDIA_PROTOCOL_VERSION),
   sourceKinds: z.array(MediaSourceKindSchema).min(1).max(3),
   requestContexts: z.literal(true),

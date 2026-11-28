@@ -61,13 +61,21 @@ describe('media HTTP boundary', () => {
     await expect(client.mediaCapabilities()).rejects.toMatchObject({
       code: 'integration_unavailable',
     });
+    fetch.mockResolvedValueOnce(Response.json({ error: 'not_found' }, { status: 404 }));
+    await expect(client.mediaCapabilities()).rejects.toMatchObject({
+      code: 'integration_unavailable',
+    });
+    fetch.mockResolvedValueOnce(Response.json({ error: 'not_found' }, { status: 404 }));
+    await expect(client.getMediaProbe(crypto.randomUUID())).rejects.toMatchObject({
+      code: 'not_found',
+    });
     fetch.mockResolvedValueOnce(new Response('Unauthorized', { status: 401 }));
     await expect(client.mediaCapabilities()).rejects.toBeInstanceOf(ApiAuthError);
     fetch.mockResolvedValueOnce(
       new Response(JSON.stringify({ protocolVersion: 2, sourceKinds: ['hls'] })),
     );
     await expect(client.mediaCapabilities()).rejects.toMatchObject({ code: 'invalid_response' });
-    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledTimes(5);
   });
 });
 

@@ -62,7 +62,7 @@ export const DEFAULT_API_HOST = '127.0.0.1';
 const ConnectionConfigSchema = lenient(
   z.object({
     host: z.string().trim().refine(isValidApiHost).catch(DEFAULT_API_HOST),
-    port: z.number().int().min(1024).max(65535).catch(29110),
+    port: z.number().int().min(1024).max(65535).catch(16800),
     secret: z.string().catch(''),
   }),
 );
@@ -373,7 +373,7 @@ const DiagnosticEventsSchema = filteredArray(DiagnosticEventSchema);
 // What the extension learned about the desktop; neither a setting nor backed up.
 
 const DesktopIdentitySchema = z.object({
-  product: z.enum(['rayburst', 'motrix-next']),
+  product: z.enum(['omnidown', 'motrix-next']),
   version: z.string().min(1).max(64),
   /** 1: Motrix Next 3.8+, 2: Rayburst 4.0, 3: Rayburst 4.1 and later. */
   protocol: z.union([z.literal(1), z.literal(2), z.literal(3)]),

@@ -37,7 +37,7 @@ import {
   type MediaProbeRequest,
   type MediaSubmitRequest,
 } from './media/contracts';
-import { isMotrixNext, legacyAddRequest, legacyAddResponse } from './legacy';
+import { legacyAddRequest, legacyAddResponse } from './legacy';
 
 z.config({ jitless: true });
 
@@ -125,7 +125,7 @@ const DiscoveryResponseSchema = z.object({
 });
 
 const DownloadCapabilitiesSchema = z.object({
-  product: z.literal('rayburst'),
+  product: z.literal('omnidown'),
   protocolVersion: z.union([z.literal(2), z.literal(3)]),
 });
 
@@ -205,7 +205,7 @@ export class DesktopApiClient {
   /** Bearer auth headers; empty when no secret is configured. */
   private authHeaders(): Record<string, string> {
     return {
-      'X-Rayburst-Client': 'rayburst-connect',
+      'X-OmniDown-Client': 'omnidown-connect',
       ...(this.config.secret ? { Authorization: `Bearer ${this.config.secret}` } : {}),
     };
   }
@@ -229,6 +229,11 @@ export class DesktopApiClient {
       if (path.startsWith(MEDIA_API_PATH)) {
         if (error instanceof z.ZodError) throw new MediaApiError('invalid_response');
         if (error instanceof HTTPError && error.response.status !== 401) {
+          if (
+            path === `${MEDIA_API_PATH}/capabilities` &&
+            [404, 405].includes(error.response.status)
+          )
+            throw new MediaApiError('integration_unavailable');
           const parsed = MediaErrorResponseSchema.safeParse(error.data);
           const code = parsed.success
             ? parsed.data.error
@@ -256,9 +261,8 @@ export class DesktopApiClient {
       { timeout: API_CONNECTIVITY_TIMEOUT_MS, retry: 0 },
       'Ping',
     );
-    if (discovery.product === 'rayburst')
-      return { product: 'rayburst', version: discovery.version };
-    if (isMotrixNext(discovery)) return { product: 'motrix-next', version: discovery.version };
+    if (discovery.product === 'omnidown')
+      return { product: 'omnidown', version: discovery.version };
     throw new ApiCompatibilityError(discovery.version);
   }
 
@@ -507,7 +511,7 @@ export class DesktopApiClient {
    */
   async checkReady(): Promise<boolean> {
     const desktop = await this.ping();
-    const engine = desktop.product === 'rayburst' ? await this.engineState() : undefined;
+    const engine = await this.engineState();
     if (engine !== undefined) {
       if (engine === 'failed') throw new ApiEngineError('engine_unavailable');
       if (engine !== 'running') return false;

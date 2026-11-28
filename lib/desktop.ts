@@ -5,12 +5,11 @@
 import { withDeadline } from '@/lib/deadline';
 import { z } from '@/lib/validation';
 import type { DesktopProtocol } from './api';
-import { MOTRIX_NEXT_LINK, MOTRIX_NEXT_NATIVE_HOST } from './legacy';
 
 z.config({ jitless: true });
 
-export const NATIVE_MESSAGING_HOST = 'dev.aninsomniacy.rayburst.browser';
-const DESKTOP_LINK = 'rayburst://';
+export const NATIVE_MESSAGING_HOST = 'dev.jordanqd.omnidown.browser';
+const DESKTOP_LINK = 'omnidown://open';
 
 const NativeHostErrorCodeSchema = z.enum([
   'untrusted_caller',
@@ -67,16 +66,13 @@ export function isActivationErrorCode(code: string): code is ActivationErrorCode
  * one still reaches the other after an upgrade. Motrix Next's host admits
  * only the Chromium store IDs.
  */
-export function nativeHosts(protocol: DesktopProtocol | null, firefox: boolean): string[] {
-  if (firefox) return [NATIVE_MESSAGING_HOST];
-  return protocol === 1
-    ? [MOTRIX_NEXT_NATIVE_HOST, NATIVE_MESSAGING_HOST]
-    : [NATIVE_MESSAGING_HOST, MOTRIX_NEXT_NATIVE_HOST];
+export function nativeHosts(_protocol: DesktopProtocol | null, _firefox: boolean): string[] {
+  return [NATIVE_MESSAGING_HOST];
 }
 
 /** The link the desktop last identified registered for itself. */
-export function desktopLink(protocol: DesktopProtocol | null): string {
-  return protocol === 1 ? MOTRIX_NEXT_LINK : DESKTOP_LINK;
+export function desktopLink(_protocol: DesktopProtocol | null): string {
+  return DESKTOP_LINK;
 }
 
 /**

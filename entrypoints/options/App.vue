@@ -582,7 +582,7 @@ onUnmounted(() => {
         </div>
         <a
           class="options-website"
-          href="https://rayburst.pages.dev/#connect"
+          href="https://github.com/JordanQD/OmniDown-Extension/tree/connect-v2"
           target="_blank"
           rel="noopener noreferrer"
         >

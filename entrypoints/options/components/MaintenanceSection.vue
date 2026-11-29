@@ -1,28 +1,15 @@
 <script lang="ts" setup>
+import WinNumberInput from './WinNumberInput.vue';
+import WinSelect from './WinSelect.vue';
+import { Button as WinButton, SelectorBar, SelectorBarItem, SettingsCard } from 'winuionweb';
+import SettingField from './SettingField.vue';
+import SettingsIcon from './SettingsIcon.vue';
 import { computed, h, onUnmounted, ref, watch } from 'vue';
-import {
-  NButton,
-  NButtonGroup,
-  NDataTable,
-  NEmpty,
-  NFormItem,
-  NIcon,
-  NInputNumber,
-  NSelect,
-  NTag,
-  type DataTableColumns,
-  type PaginationProps,
-} from 'naive-ui';
-import {
-  CloudDownloadOutline,
-  CloudUploadOutline,
-  DownloadOutline,
-  RefreshOutline,
-  TrashOutline,
-} from '@vicons/ionicons5';
+import { NDataTable, NEmpty, NTag, type DataTableColumns, type PaginationProps } from 'naive-ui';
 import {
   DIAGNOSTIC_EVENT_LIMIT_MAX,
   DIAGNOSTIC_EVENT_LIMIT_MIN,
+  type DiagnosticCode,
   type DiagnosticEvent,
   type DiagnosticLevel,
 } from '@/lib/schema';
@@ -50,7 +37,7 @@ const confirmingReset = ref(false);
 const confirmingClearDiagnostics = ref(false);
 const clearConfirmationSeconds = ref(0);
 const levelFilter = ref<'all' | DiagnosticLevel>('all');
-const codeFilter = ref<string | null>(null);
+const codeFilter = ref<DiagnosticCode | 'all'>('all');
 const diagnosticPage = ref(1);
 let resetConfirmTimer: ReturnType<typeof setTimeout> | null = null;
 let clearConfirmationTimer: ReturnType<typeof setInterval> | null = null;
@@ -71,15 +58,16 @@ const levelCounts = computed(() => ({
   warn: props.events.filter((event) => event.level === 'warn').length,
   info: props.events.filter((event) => event.level === 'info').length,
 }));
-const codeOptions = computed(() =>
-  [...new Set(props.events.map((event) => event.code))]
+const codeOptions = computed<Array<{ value: DiagnosticCode | 'all'; label: string }>>(() => [
+  { value: 'all', label: i18n('options_diagnostics_filter_all', 'All') },
+  ...[...new Set(props.events.map((event) => event.code))]
     .sort()
     .map((code) => ({ label: code, value: code })),
-);
+]);
 const filteredEvents = computed(() =>
   props.events
     .filter((event) => levelFilter.value === 'all' || event.level === levelFilter.value)
-    .filter((event) => codeFilter.value === null || event.code === codeFilter.value)
+    .filter((event) => codeFilter.value === 'all' || event.code === codeFilter.value)
     .reverse(),
 );
 
@@ -180,11 +168,17 @@ watch(filteredEvents, (events) => {
 watch(
   () => props.events,
   (events) => {
-    if (codeFilter.value && !events.some((event) => event.code === codeFilter.value)) {
-      codeFilter.value = null;
+    if (codeFilter.value !== 'all' && !events.some((event) => event.code === codeFilter.value)) {
+      codeFilter.value = 'all';
     }
   },
 );
+
+function selectLevel(item: unknown): void {
+  if (!item || typeof item !== 'object' || !('Tag' in item)) return;
+  const option = levelOptions.value.find(({ value }) => value === item.Tag);
+  if (option) levelFilter.value = option.value;
+}
 
 function clearResetConfirmTimer(): void {
   if (resetConfirmTimer) {
@@ -272,41 +266,36 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="settings-section">
+  <div class="settings-section maintenance-settings">
     <section class="settings-group">
       <h3 class="settings-group-title">
         {{ i18n('options_settings_backup_title', 'Settings Backup') }}
       </h3>
 
-      <div class="maintenance-actions">
-        <NButton size="small" @click="emit('exportSettings')">
-          <template #icon>
-            <NIcon :size="14"><CloudDownloadOutline /></NIcon>
-          </template>
-          {{ i18n('options_settings_backup_export', 'Export Settings') }}
-        </NButton>
-        <NButton size="small" @click="chooseBackupFile">
-          <template #icon>
-            <NIcon :size="14"><CloudUploadOutline /></NIcon>
-          </template>
-          {{ i18n('options_settings_backup_import', 'Import Settings') }}
-        </NButton>
-        <NButton
-          class="maintenance-reset-button"
-          size="small"
-          :type="confirmingReset ? 'error' : 'default'"
-          @click="handleResetClick"
-        >
-          <template #icon>
-            <NIcon :size="14"><RefreshOutline /></NIcon>
-          </template>
-          {{
-            confirmingReset
-              ? i18n('options_factory_reset_confirm', 'Click Again to Reset')
-              : i18n('options_factory_reset_button', 'Reset Settings')
-          }}
-        </NButton>
-      </div>
+      <SettingsCard class="maintenance-backup" v-bind="{ ContentAlignment: 'Left' }">
+        <div class="maintenance-actions maintenance-actions--backup">
+          <SettingsIcon name="save" class="maintenance-backup__icon" />
+          <WinButton
+            v-bind="{ Content: i18n('options_settings_backup_import', 'Import Settings') }"
+            @click="chooseBackupFile"
+          />
+          <WinButton
+            v-bind="{ Content: i18n('options_settings_backup_export', 'Export Settings') }"
+            @click="emit('exportSettings')"
+          />
+          <div class="maintenance-reset maintenance-danger">
+            <WinButton
+              v-bind="{
+                Content: confirmingReset
+                  ? i18n('options_factory_reset_confirm', 'Click Again to Reset')
+                  : i18n('options_factory_reset_button', 'Reset Settings'),
+                Style: 'AccentButtonStyle',
+              }"
+              @click="handleResetClick"
+            />
+          </div>
+        </div>
+      </SettingsCard>
 
       <input
         ref="fileInput"
@@ -322,72 +311,71 @@ onUnmounted(() => {
         {{ i18n('options_section_diagnostics', 'Diagnostics') }}
       </h3>
 
-      <NFormItem
+      <SettingField
+        icon="list"
         class="diagnostics-retention-setting"
         :label="i18n('options_diagnostics_log_entry_limit', 'Log entry limit')"
-        label-placement="left"
-        :show-feedback="false"
       >
-        <NInputNumber
+        <WinNumberInput
           :max="DIAGNOSTIC_EVENT_LIMIT_MAX"
           :min="DIAGNOSTIC_EVENT_LIMIT_MIN"
           :precision="0"
-          :show-button="false"
+          hide-spin
           :step="10"
           :value="maxDiagnosticEvents"
-          size="small"
+          :label="i18n('options_diagnostics_log_entry_limit', 'Log entry limit')"
           @update:value="handleMaxDiagnosticEvents"
         >
           <template #suffix>
             {{ i18n('options_diagnostics_entries_suffix', 'entries') }}
           </template>
-        </NInputNumber>
-      </NFormItem>
+        </WinNumberInput>
+      </SettingField>
 
-      <div class="diagnostics-toolbar">
-        <NButtonGroup role="group" :aria-label="i18n('options_section_diagnostics', 'Diagnostics')">
-          <NButton
+      <div class="diagnostics-levels">
+        <SelectorBar v-on="{ 'update:SelectedItem': selectLevel }">
+          <SelectorBarItem
             v-for="option in levelOptions"
             :key="option.value"
-            size="small"
-            :type="levelFilter === option.value ? 'primary' : 'default'"
-            :aria-pressed="levelFilter === option.value"
-            @click="levelFilter = option.value"
-          >
-            {{ option.label }}
-            {{ levelCounts[option.value] }}
-          </NButton>
-        </NButtonGroup>
+            v-bind="{
+              Text: `${option.label} ${levelCounts[option.value]}`,
+              Tag: option.value,
+              IsSelected: option.value === 'all',
+            }"
+          />
+        </SelectorBar>
+      </div>
 
-        <NSelect
+      <div class="diagnostics-toolbar">
+        <WinSelect
           v-model:value="codeFilter"
           class="diagnostics-code-filter"
-          size="small"
-          clearable
-          filterable
           :options="codeOptions"
+          :label="i18n('options_diagnostics_filter_code', 'Event type')"
           :placeholder="i18n('options_diagnostics_filter_code', 'Event type')"
         />
 
         <div class="maintenance-actions diagnostics-actions">
-          <NButton size="small" @click="emit('exportDiagnostics')">
-            <template #icon>
-              <NIcon :size="14"><DownloadOutline /></NIcon>
-            </template>
-            {{ i18n('options_diagnostics_export', 'Export Report') }}
-          </NButton>
-          <NButton ghost size="small" type="error" @click="handleClearDiagnosticsClick">
-            <template #icon>
-              <NIcon :size="14"><TrashOutline /></NIcon>
-            </template>
-            <ClearDiagnosticsButtonLabel
-              :clear-label="i18n('options_diagnostics_clear', 'Clear Log')"
-              :confirm-label="i18n('options_diagnostics_clear_confirm', 'Confirm Clear')"
-              :confirming="confirmingClearDiagnostics"
-              :seconds="clearConfirmationSeconds"
-              :seconds-suffix="i18n('options_seconds_suffix', 's')"
-            />
-          </NButton>
+          <WinButton @click="emit('exportDiagnostics')">
+            <span class="diagnostics-button-label">
+              <SettingsIcon name="arrow_download" :size="16" />
+              {{ i18n('options_diagnostics_export', 'Export Report') }}
+            </span>
+          </WinButton>
+          <div class="maintenance-danger">
+            <WinButton v-bind="{ Style: 'AccentButtonStyle' }" @click="handleClearDiagnosticsClick">
+              <span class="diagnostics-button-label">
+                <SettingsIcon name="delete" :size="16" />
+                <ClearDiagnosticsButtonLabel
+                  :clear-label="i18n('options_diagnostics_clear', 'Clear Log')"
+                  :confirm-label="i18n('options_diagnostics_clear_confirm', 'Confirm Clear')"
+                  :confirming="confirmingClearDiagnostics"
+                  :seconds="clearConfirmationSeconds"
+                  :seconds-suffix="i18n('options_seconds_suffix', 's')"
+                />
+              </span>
+            </WinButton>
+          </div>
         </div>
       </div>
 
@@ -416,6 +404,10 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.maintenance-settings > .settings-group + .settings-group {
+  margin-block-start: 20px;
+}
+
 .maintenance-actions {
   display: flex;
   flex-wrap: wrap;
@@ -426,16 +418,40 @@ onUnmounted(() => {
   display: none;
 }
 
-.maintenance-reset-button {
-  flex-shrink: 0;
+.maintenance-backup :deep(.win-settings-card-content) {
+  min-width: 0;
+  width: 100%;
 }
 
-.diagnostics-retention-setting {
-  max-width: 300px;
-  margin-bottom: 12px;
+.maintenance-actions--backup {
+  align-items: center;
+  width: 100%;
 }
 
-.diagnostics-retention-setting :deep(.n-input-number) {
+.maintenance-backup__icon {
+  margin-inline-end: 8px;
+  color: var(--text-secondary);
+}
+
+.maintenance-reset {
+  margin-inline-start: auto;
+}
+
+.maintenance-danger {
+  --AccentButtonBackground: #cf1322;
+  --AccentButtonBackgroundPointerOver: #b80f1c;
+  --AccentButtonBackgroundPressed: #a10e19;
+  --AccentButtonForeground: #fff;
+  --AccentButtonForegroundPointerOver: #fff;
+  --AccentButtonForegroundPressed: #fff;
+}
+
+.diagnostics-levels {
+  margin-block: 12px 8px;
+  overflow-x: auto;
+}
+
+.diagnostics-retention-setting :deep(.win-number-control) {
   width: 150px;
 }
 
@@ -452,7 +468,14 @@ onUnmounted(() => {
 }
 
 .diagnostics-actions {
-  margin-left: auto;
+  margin-inline-start: auto;
+  justify-content: flex-end;
+}
+
+.diagnostics-button-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .diagnostics-table {
@@ -480,12 +503,5 @@ onUnmounted(() => {
 
 .diagnostics-table :deep(.n-pagination-prefix) {
   margin-right: auto;
-}
-
-@media (max-width: 700px) {
-  .diagnostics-actions {
-    width: 100%;
-    margin-left: 0;
-  }
 }
 </style>

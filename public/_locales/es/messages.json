@@ -1,13 +1,40 @@
 {
+  "options_color_red": {
+    "message": "Rojo"
+  },
+  "options_color_green": {
+    "message": "Verde"
+  },
+  "options_color_blue": {
+    "message": "Azul"
+  },
+  "options_color_custom_label": {
+    "message": "Color personalizado"
+  },
+  "options_about_upstream": {
+    "message": "Proyecto original"
+  },
+  "options_section_about": {
+    "message": "Acerca de"
+  },
+  "options_about_description": {
+    "message": "Extensión de navegador para OmniDown."
+  },
+  "options_about_feedback": {
+    "message": "Informa de problemas o sugiere funciones"
+  },
+  "options_about_credits": {
+    "message": "Agradecimientos"
+  },
   "options_website": {
     "message": "Sitio web"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "Envía descargas y medios detectados a Rayburst, con detección en páginas, vista previa y herramientas de captura.",
+    "message": "Envía descargas y medios detectados a OmniDown, con detección en páginas, vista previa y herramientas de captura.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +58,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Iniciar Rayburst",
+    "message": "Iniciar OmniDown",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Abrir Rayburst",
+    "message": "Abrir OmniDown",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "No se puede conectar con Rayburst",
+    "message": "No se puede conectar con OmniDown",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +114,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Descargar con Rayburst",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "Descargar con OmniDown",
+    "description": "Context menu item for downloading a link with OmniDown"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +130,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "Conectado · Rayburst",
+    "message": "Conectado · OmniDown",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +154,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "OmniDown Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -158,6 +185,12 @@
   "options_changes_indicator": {
     "message": "Cambios sin guardar",
     "description": "Indicator text showing there are unsaved modifications"
+  },
+  "options_color_custom": {
+    "message": "Personalizado"
+  },
+  "options_color_picker": {
+    "message": "Elegir color"
   },
   "options_color_scheme": {
     "message": "Esquema de color",
@@ -220,7 +253,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "Check that the API secret in Settings matches your Rayburst configuration.",
+    "message": "Check that the API secret in Settings matches your OmniDown configuration.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -238,7 +271,7 @@
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Make sure Rayburst is running. API port: $1",
+    "message": "Make sure OmniDown is running. API port: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
@@ -256,15 +289,15 @@
     "description": "Language option: follow browser language"
   },
   "options_locale_auto_desc": {
-    "message": "Seguir el idioma del navegador",
+    "message": "Usar el idioma del sistema",
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Cuando Rayburst no esté disponible",
+    "message": "Cuando OmniDown no esté disponible",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Iniciar Rayburst",
+    "message": "Iniciar OmniDown",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +309,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "Iniciar Rayburst mediante un enlace del navegador (método antiguo)",
+    "message": "Iniciar OmniDown mediante un enlace del navegador (método antiguo)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +343,7 @@
     "message": "Introduce un nombre de host o una dirección IP, sin http:// ni puerto."
   },
   "options_api_host_remote_hint": {
-    "message": "Las descargas se envían al Rayburst del equipo con esta dirección, con sus cookies y datos de inicio de sesión. Úsalo solo en una red de confianza. En ese equipo, permite el acceso remoto en Rayburst y define un secreto de API."
+    "message": "Las descargas se envían al OmniDown del equipo con esta dirección, con sus cookies y datos de inicio de sesión. Úsalo solo en una red de confianza. En ese equipo, permite el acceso remoto en OmniDown y define un secreto de API."
   },
   "options_api_port_label": {
     "message": "API Port",
@@ -325,7 +358,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Cannot connect to Rayburst",
+    "message": "Cannot connect to OmniDown",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +374,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Mostrar la ventana emergente tras enviar a Rayburst"
+    "message": "Mostrar la ventana emergente tras enviar a OmniDown"
   },
   "options_forward_request_headers_label": {
     "message": "Reenviar encabezados de solicitud",
@@ -356,7 +389,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "Concede permisos de cookies y sitios para reenviar cookies a Rayburst.",
+    "message": "Concede permisos de cookies y sitios para reenviar cookies a OmniDown.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +413,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "Las descargas de ventanas privadas pasan a Rayburst y aparecen en su lista de tareas y su historial. El navegador también debe permitir esta extensión en ventanas privadas.",
+    "message": "Las descargas de ventanas privadas pasan a OmniDown y aparecen en su lista de tareas y su historial. El navegador también debe permitir esta extensión en ventanas privadas.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +421,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "Por ejemplo, enlaces resueltos por una extensión de desbloqueo de enlaces. Rayburst solo las toma tras comprobar que recibe el mismo archivo.",
+    "message": "Por ejemplo, enlaces resueltos por una extensión de desbloqueo de enlaces. OmniDown solo las toma tras comprobar que recibe el mismo archivo.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +437,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "Transferir a Rayburst",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "Transferir a OmniDown",
+    "description": "Option label for routing unknown-size downloads to OmniDown."
   },
   "options_min_size_unknown_skip": {
     "message": "Transferir al navegador",
@@ -423,7 +456,7 @@
     "message": "Descargando en el navegador"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst no respondió a tiempo, así que el navegador continúa esta descarga."
+    "message": "OmniDown no respondió a tiempo, así que el navegador continúa esta descarga."
   },
   "notification_duplicate_guard_title": {
     "message": "Tarea enviada",
@@ -434,7 +467,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "Haz clic para activar el inicio de Rayburst mediante un enlace del navegador.",
+    "message": "Haz clic para activar el inicio de OmniDown mediante un enlace del navegador.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +503,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "Enviar a Rayburst",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "Enviar a OmniDown",
+    "description": "Option label for routing a matched extension to OmniDown."
   },
   "options_file_extension_action_skip": {
     "message": "Usar navegador",
@@ -554,7 +587,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "Iniciando Rayburst",
+    "message": "Iniciando OmniDown",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +595,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "No se pudo iniciar Rayburst",
+    "message": "No se pudo iniciar OmniDown",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Comprueba que Rayburst esté instalado y que la configuración de la API sea correcta.",
+    "message": "Comprueba que OmniDown esté instalado y que la configuración de la API sea correcta.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "El navegador puede iniciar Rayburst mediante un enlace.",
+    "message": "El navegador puede iniciar OmniDown mediante un enlace.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +813,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "Descarga creada en Rayburst.",
+    "message": "Descarga creada en OmniDown.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +833,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "Esta versión de la aplicación de escritorio no puede descargar transmisiones. Instala la última versión de Rayburst.",
+    "message": "Esta versión de la aplicación de escritorio no puede descargar transmisiones. Instala la última versión de OmniDown.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +845,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Inicie Rayburst y compruebe la conexión.",
+    "message": "Inicie OmniDown y compruebe la conexión.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +861,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "Cero graba hasta detener la grabación en Rayburst.",
+    "message": "Cero graba hasta detener la grabación en OmniDown.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -855,12 +888,12 @@
     "message": "Cancelando análisis…",
     "description": "Media discovery: cancelling"
   },
-  "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+  "options_color_scheme_OmniDown": {
+    "message": "OmniDown"
   },
   "brand_tagline": {
     "message": "Redefinimos la extensión complementaria del navegador",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized OmniDown Connect brand slogan"
   },
   "resources_current": {
     "message": "Página actual"
@@ -1148,10 +1181,10 @@
     "message": "Versión de escritorio no compatible"
   },
   "connection_upgrade_hint": {
-    "message": "Instala la última versión de Rayburst y vuelve a conectarte."
+    "message": "Instala la última versión de OmniDown y vuelve a conectarte."
   },
   "connection_legacy_title": {
-    "message": "Actualiza a la última versión de Rayburst",
+    "message": "Actualiza a la última versión de OmniDown",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1168,20 +1201,20 @@
     "message": "Cerrar",
     "description": "Accessible label of the button that closes the popup update notice"
   },
-  "connection_get_rayburst": {
-    "message": "Obtener Rayburst"
+  "connection_get_omnidown": {
+    "message": "Obtener OmniDown"
   },
   "connection_check_again": {
     "message": "Volver a comprobar"
   },
   "error_engine_starting": {
-    "message": "El motor de Rayburst se está iniciando"
+    "message": "El motor de OmniDown se está iniciando"
   },
   "error_engine_unavailable": {
-    "message": "El motor de Rayburst no está disponible"
+    "message": "El motor de OmniDown no está disponible"
   },
   "error_engine_hint": {
-    "message": "Abra Rayburst para revisar el motor y vuelva a conectar."
+    "message": "Abra OmniDown para revisar el motor y vuelva a conectar."
   },
   "popup_site_rules": {
     "message": "Sitio actual"

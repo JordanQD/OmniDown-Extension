@@ -68,6 +68,27 @@ describe('DesktopApiClient', () => {
     client = new DesktopApiClient({ port: 29110, secret: 'secret' });
   });
 
+  it('reads and validates system UI preferences from the local desktop', async () => {
+    const payload = { product: 'omnidown', theme: 'dark', accent: '#2878B4', languages: ['en-GB'] };
+    const fetchMock = desktop({
+      '/ui-preferences': () => new Response(JSON.stringify(payload)),
+    });
+
+    await expect(client.readSystemUiPreferences()).resolves.toEqual(payload);
+    expect(requestTo('/ui-preferences').headers.get('Authorization')).toBe('Bearer secret');
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ...payload, accent: 'invalid' })),
+    );
+    await expect(client.readSystemUiPreferences()).resolves.toBeNull();
+    fetchMock.mockResolvedValueOnce(new Response('Not found', { status: 404 }));
+    await expect(client.readSystemUiPreferences()).resolves.toBeNull();
+
+    fetchMock.mockClear();
+    client.updateConfig({ host: '192.168.1.10', port: 29110, secret: 'secret' });
+    await expect(client.readSystemUiPreferences()).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('preserves the desktop version when its engine is unavailable', async () => {
     const result = await checkConnection({
       ping: async () => ({ product: 'omnidown', version: '4.0.0' }),

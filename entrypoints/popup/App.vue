@@ -44,6 +44,7 @@ import {
 } from '@/lib/schema';
 import { usePolling } from '@/shared/use-polling';
 import { useAppTheme } from '@/shared/theme';
+import { systemUiPreferences } from '@/shared/system-ui';
 import { createI18n, I18N_KEY, useNaiveLocale } from '@/shared/i18n/engine';
 
 import PopupHeader from './components/PopupHeader.vue';
@@ -55,7 +56,10 @@ import { usePopupNavigation } from './use-navigation';
 
 // ─── i18n + Theme ───────────────────────────────────────
 
-const i18nCtx = createI18n('auto', { localeApi: browser.i18n });
+const i18nCtx = createI18n('auto', {
+  localeApi: browser.i18n,
+  systemLanguages: () => systemUiPreferences.value?.languages,
+});
 provide(I18N_KEY, i18nCtx);
 const { t: i18n, tSub: i18nSub, effectiveLocale } = i18nCtx;
 const { naiveLocale, naiveDateLocale } = useNaiveLocale(effectiveLocale);
@@ -362,7 +366,11 @@ onUnmounted(() => {
     :date-locale="naiveDateLocale"
     inline-theme-disabled
   >
-    <div class="popup-root" :dir="['ar', 'fa'].includes(effectiveLocale) ? 'rtl' : 'ltr'">
+    <div
+      class="popup-root"
+      :lang="effectiveLocale.replace('_', '-')"
+      :dir="['ar', 'fa'].includes(effectiveLocale) ? 'rtl' : 'ltr'"
+    >
       <!-- One animated height for the whole popup: the window follows it from
            the skeleton to the content, and between tabs, instead of jumping. -->
       <AutoHeight class="popup-content">
@@ -451,7 +459,7 @@ onUnmounted(() => {
                     <div class="popup-launching__content">
                       <NSpin size="large" />
                       <div class="popup-launching__copy" role="status" aria-live="polite">
-                        <h2>{{ i18n('popup_launching_title', 'Starting Rayburst') }}</h2>
+                        <h2>{{ i18n('popup_launching_title', 'Starting OmniDown') }}</h2>
                         <p>
                           {{
                             i18n(
@@ -517,7 +525,7 @@ onUnmounted(() => {
                         <template #icon>
                           <NIcon><RocketOutline /></NIcon>
                         </template>
-                        {{ i18n('popup_action_open', 'Open Rayburst') }}
+                        {{ i18n('popup_action_open', 'Open OmniDown') }}
                       </NButton>
                     </TransitionGroup>
                   </section>
@@ -536,33 +544,33 @@ onUnmounted(() => {
                         <p class="popup-banner__title">
                           {{
                             errorType === 'ApiEngineStartingError'
-                              ? i18n('error_engine_starting', 'Rayburst engine is starting')
-                              : i18n('error_engine_unavailable', 'Rayburst engine is unavailable')
+                              ? i18n('error_engine_starting', 'OmniDown engine is starting')
+                              : i18n('error_engine_unavailable', 'OmniDown engine is unavailable')
                           }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             i18n(
                               'error_engine_hint',
-                              'Open Rayburst to check the engine, then reconnect.',
+                              'Open OmniDown to check the engine, then reconnect.',
                             )
                           }}
                         </p>
                       </div>
                       <div v-else-if="phase === 'failed'">
                         <p class="popup-banner__title">
-                          {{ i18n('popup_launch_failed_title', 'Could not start Rayburst') }}
+                          {{ i18n('popup_launch_failed_title', 'Could not start OmniDown') }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             activationFailed && !openLink
                               ? i18n(
                                   'popup_launch_link_hint',
-                                  'The browser can start Rayburst through a link instead.',
+                                  'The browser can start OmniDown through a link instead.',
                                 )
                               : i18n(
                                   'popup_launch_failed_hint',
-                                  'Check that Rayburst is installed and its API settings are correct.',
+                                  'Check that OmniDown is installed and its API settings are correct.',
                                 )
                           }}
                         </p>
@@ -575,7 +583,7 @@ onUnmounted(() => {
                           {{
                             i18n(
                               'popup_error_auth_hint',
-                              'Check that the API secret in Settings matches your Rayburst configuration.',
+                              'Check that the API secret in Settings matches your OmniDown configuration.',
                             )
                           }}
                         </p>
@@ -596,14 +604,14 @@ onUnmounted(() => {
                       </div>
                       <div v-else>
                         <p class="popup-banner__title">
-                          {{ i18n('popup_error_unreachable', 'Cannot connect to Rayburst') }}
+                          {{ i18n('popup_error_unreachable', 'Cannot connect to OmniDown') }}
                         </p>
                         <p class="popup-banner__hint">
                           {{
                             i18nSub(
                               'popup_error_unreachable_hint',
                               [String(connectionPort)],
-                              `Make sure Rayburst is running. API port: ${connectionPort}`,
+                              `Make sure OmniDown is running. API port: ${connectionPort}`,
                             )
                           }}
                         </p>
@@ -619,7 +627,7 @@ onUnmounted(() => {
                         secondary
                         :loading="opening"
                         @click="openApp"
-                        >{{ i18n('popup_action_open', 'Open Rayburst') }}</NButton
+                        >{{ i18n('popup_action_open', 'Open OmniDown') }}</NButton
                       >
                       <NButton
                         v-if="phase === 'failed' && activationFailed && !openLink"
@@ -639,7 +647,7 @@ onUnmounted(() => {
                         {{
                           phase === 'failed' || errorType?.startsWith('ApiEngine')
                             ? i18n('popup_action_retry', 'Try Again')
-                            : i18n('popup_action_launch', 'Launch Rayburst')
+                            : i18n('popup_action_launch', 'Launch OmniDown')
                         }}
                       </NButton>
                     </div>

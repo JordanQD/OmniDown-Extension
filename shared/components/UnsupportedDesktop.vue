@@ -58,7 +58,7 @@ const { t } = useI18n();
         <template #icon>
           <NIcon><DownloadOutline /></NIcon>
         </template>
-        {{ t('connection_get_rayburst') }}
+        {{ t('connection_get_omnidown') }}
       </NButton>
     </div>
   </div>

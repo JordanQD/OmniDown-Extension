@@ -42,6 +42,7 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
     name: 'OmniDown Connect',
     description: '__MSG_ext_description__',
     default_locale: 'en',
+    action: { default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' } },
     ...(browser !== 'firefox' && mode !== 'store' ? { key: CHROMIUM_EXTENSION_PUBLIC_KEY } : {}),
     permissions,
     optional_permissions: optionalPermissions,

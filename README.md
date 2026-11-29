@@ -44,6 +44,17 @@
 
 ## Installation
 
+### Windows appearance without launching OmniDown
+
+For a local x64 build, use PowerShell 7 and the .NET SDK to publish and register the native messaging host once per Windows user. Chrome, Edge, and Firefox start the host when the extension reads Windows color, theme, or language preferences.
+
+```powershell
+dotnet publish native/WindowsSystemPreferencesHost/WindowsSystemPreferencesHost.csproj -c Release -r win-x64 --self-contained
+./scripts/register-windows-preferences-host.ps1
+```
+
+Keep the published host at its registered path. After reloading the extension, choose **System** for theme, color, and language in its settings. Download handoff still uses the desktop application's API.
+
 ### Upstream Rayburst Connect packages
 
 Install Rayburst Connect from the [Chrome Web Store](https://chromewebstore.google.com/detail/ofeajdebdjajhkmcmamagokecnbephhl), [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/loojjolhejmakcdlbidigoniobfanjlb), or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/rayburst-connect/).

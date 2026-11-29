@@ -53,7 +53,7 @@ import {
   type NDateLocale,
   type NLocale,
 } from 'naive-ui';
-import { DICTIONARIES, resolveLocaleId } from './dictionaries';
+import { DICTIONARIES, resolveLocaleId, resolvePreferredLocale } from './dictionaries';
 import { FALLBACK_LOCALE } from './locales';
 
 const FALLBACK_DICT = DICTIONARIES[FALLBACK_LOCALE]!;
@@ -104,6 +104,7 @@ export const I18N_KEY: InjectionKey<I18nContext> = Symbol('i18n');
 
 interface CreateI18nOptions {
   localeApi?: { getUILanguage: () => string };
+  systemLanguages?: () => readonly string[] | undefined;
 }
 
 function detectBrowserLocale(localeApi?: CreateI18nOptions['localeApi']): string {
@@ -130,7 +131,10 @@ export function createI18n(
   const locale = ref(initialLocale);
 
   const effectiveLocale = computed(() =>
-    locale.value === 'auto' ? detectBrowserLocale(options.localeApi) : locale.value,
+    locale.value === 'auto'
+      ? (resolvePreferredLocale(options.systemLanguages?.()) ??
+        detectBrowserLocale(options.localeApi))
+      : locale.value,
   );
   const dict = computed(() => DICTIONARIES[effectiveLocale.value] ?? FALLBACK_DICT);
 

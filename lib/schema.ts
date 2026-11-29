@@ -11,6 +11,7 @@
 import { z } from '@/lib/validation';
 import { normalizeSitePattern } from './site-rules';
 import { normalizeFileExtensionList } from './file-extensions';
+import { normalizeAccentPreference } from './windows-colors';
 import { MEDIA_FORMATS, MEDIA_MIMES } from './media/formats';
 import {
   MediaProbeRequestSchema,
@@ -265,23 +266,19 @@ const SiteRulesSchema = filteredArray(SiteRuleSchema);
 
 // ─── UI Preferences ─────────────────────────────────────
 
+const AccentColorSchema = z
+  .string()
+  .regex(/^#[\da-f]{6}$/i)
+  .transform((color) => color.toUpperCase());
+
 const UiPrefsSchema = lenient(
   z.object({
     theme: z.enum(['system', 'light', 'dark']).catch('system'),
-    colorScheme: z
-      .enum([
-        'rayburst',
-        'amber',
-        'space',
-        'mint',
-        'rose',
-        'coral',
-        'glacier',
-        'evergreen',
-        'graphite',
-        'sakura',
-      ])
-      .catch('rayburst'),
+    colorScheme: z.preprocess(
+      normalizeAccentPreference,
+      z.union([z.literal('system'), AccentColorSchema]).catch('system'),
+    ),
+    customAccent: AccentColorSchema.optional().catch(undefined),
     locale: z.string().catch('auto'),
   }),
 );

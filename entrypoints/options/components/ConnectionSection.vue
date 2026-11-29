@@ -1,7 +1,12 @@
 <script lang="ts" setup>
+import WinNumberInput from './WinNumberInput.vue';
+import WinTextInput from './WinTextInput.vue';
+import SettingField from './SettingField.vue';
+
 /** Connection settings section. */
+import { Button as WinButton, ProgressRing } from 'winuionweb';
 import { computed } from 'vue';
-import { NFormItem, NInput, NInputNumber, NButton, NTag, NIcon } from 'naive-ui';
+import { NTag, NIcon } from 'naive-ui';
 import { CheckmarkCircleOutline, CloseCircleOutline } from '@vicons/ionicons5';
 import type { ConnectionStatus, DesktopIdentity } from '@/lib/api';
 import { legacyDesktopName } from '@/lib/legacy';
@@ -42,14 +47,29 @@ const isConnected = computed(() => props.status === 'connected');
 const hostValid = computed(() => isValidApiHost(props.host));
 const remote = computed(() => hostValid.value && !isLocalApiHost(props.host));
 const legacyDesktop = computed(() => props.desktop && legacyDesktopName(props.desktop));
+const hostDescription = computed(() => {
+  if (!hostValid.value) {
+    return i18n(
+      'options_api_host_invalid',
+      'Enter a host name or IP address, without http:// or a port.',
+    );
+  }
+  if (remote.value) {
+    return i18n(
+      'options_api_host_remote_hint',
+      'Downloads go to OmniDown on this machine, with their cookies and sign-in headers. Use it only on a network you trust. Allow remote access in OmniDown and set an API secret.',
+    );
+  }
+  return undefined;
+});
 
 /** Map API error names to translated messages. */
 const ERROR_I18N: Record<string, [key: string, fallback: string]> = {
-  ApiUnreachableError: ['error_api_unreachable', 'Cannot connect to Rayburst'],
+  ApiUnreachableError: ['error_api_unreachable', 'Cannot connect to OmniDown'],
   ApiAuthError: ['error_api_auth', 'API secret is incorrect'],
   ApiTimeoutError: ['error_api_timeout', 'Connection timed out'],
-  ApiEngineStartingError: ['error_engine_starting', 'Rayburst engine is starting'],
-  ApiEngineUnavailableError: ['error_engine_unavailable', 'Rayburst engine is unavailable'],
+  ApiEngineStartingError: ['error_engine_starting', 'OmniDown engine is starting'],
+  ApiEngineUnavailableError: ['error_engine_unavailable', 'OmniDown engine is unavailable'],
   UnknownError: ['error_unknown', 'An unknown error occurred'],
 };
 
@@ -63,67 +83,47 @@ const errorMessage = computed(() => {
 <template>
   <div class="section">
     <LegacyDesktopNotice v-if="legacyDesktop" :name="legacyDesktop" class="section__notice" />
-    <div class="section__grid">
-      <NFormItem :show-feedback="false" :label="i18n('options_api_host_label', 'Host')">
-        <NInput
+    <div>
+      <SettingField
+        icon="desktop"
+        :label="i18n('options_api_host_label', 'Host')"
+        :description="hostDescription"
+        :invalid="!hostValid"
+      >
+        <WinTextInput
           :value="host"
+          :label="i18n('options_api_host_label', 'Host')"
           :placeholder="DEFAULT_API_HOST"
-          style="width: 200px"
-          :status="hostValid ? undefined : 'error'"
+          class="connection-input"
+          :invalid="!hostValid"
           @update:value="(v: string) => emit('update:host', v.trim() || DEFAULT_API_HOST)"
         />
-      </NFormItem>
-      <NFormItem :show-feedback="false" :label="i18n('options_api_port_label', 'API Port')">
-        <NInputNumber
+      </SettingField>
+      <SettingField icon="plug_connected" :label="i18n('options_api_port_label', 'API Port')">
+        <WinNumberInput
           :value="port"
+          :label="i18n('options_api_port_label', 'API Port')"
           :min="1024"
           :max="65535"
-          style="width: 140px"
+          :precision="0"
+          class="connection-input"
           @update:value="
             (v: number | null) => emit('update:port', v ?? DEFAULT_CONNECTION_CONFIG.port)
           "
         />
-      </NFormItem>
-      <NFormItem :show-feedback="false" :label="i18n('options_api_secret_label', 'API Secret')">
-        <NInput
+      </SettingField>
+      <SettingField icon="key" :label="i18n('options_api_secret_label', 'API Secret')">
+        <WinTextInput
           :value="secret"
-          type="password"
-          show-password-on="click"
+          :label="i18n('options_api_secret_label', 'API Secret')"
+          password
           :placeholder="i18n('options_api_secret_placeholder', 'Paste from desktop app')"
-          style="width: 280px"
+          class="connection-input"
           @update:value="(v: string) => emit('update:secret', v)"
         />
-      </NFormItem>
+      </SettingField>
     </div>
-    <p v-if="!hostValid" class="section__hint section__hint--error">
-      {{
-        i18n(
-          'options_api_host_invalid',
-          'Enter a host name or IP address, without http:// or a port.',
-        )
-      }}
-    </p>
-    <p v-else-if="remote" class="section__hint">
-      {{
-        i18n(
-          'options_api_host_remote_hint',
-          'Downloads go to Rayburst on this machine, with their cookies and sign-in headers. Use it only on a network you trust. Allow remote access in Rayburst and set an API secret.',
-        )
-      }}
-    </p>
-
     <div class="section__row">
-      <NButton type="primary" :loading="testing" @click="emit('test')">
-        <Transition :name="testing ? 'text-swap' : 'text-swap-reverse'" mode="out-in">
-          <span v-if="testing" key="testing">
-            {{ i18n('options_testing_connection', 'Testing...') }}
-          </span>
-          <span v-else key="idle">
-            {{ i18n('options_test_connection', 'Test Connection') }}
-          </span>
-        </Transition>
-      </NButton>
-
       <Transition name="fade" mode="out-in">
         <span
           v-if="isConnected && version"
@@ -134,7 +134,7 @@ const errorMessage = computed(() => {
           {{
             desktop?.product === 'motrix-next'
               ? i18n('options_connection_success_motrix', 'Connected · Motrix Next')
-              : i18n('options_connection_success_prefix', 'Connected · Rayburst')
+              : i18n('options_connection_success_prefix', 'Connected · OmniDown')
           }}
           <NTag size="small" round>v{{ version }}</NTag>
         </span>
@@ -147,6 +147,21 @@ const errorMessage = computed(() => {
           {{ errorMessage }}
         </span>
       </Transition>
+      <div class="section__test-action">
+        <WinButton
+          v-bind="{ Style: 'AccentButtonStyle', IsEnabled: !testing }"
+          @click="emit('test')"
+        >
+          <span class="section__test-label">
+            <ProgressRing v-if="testing" v-bind="{ IsActive: true, Width: 14, Height: 14 }" />
+            {{
+              testing
+                ? i18n('options_testing_connection', 'Testing...')
+                : i18n('options_test_connection', 'Test Connection')
+            }}
+          </span>
+        </WinButton>
+      </div>
     </div>
     <Transition name="fade" mode="out-in">
       <UnsupportedDesktop
@@ -161,23 +176,32 @@ const errorMessage = computed(() => {
 </template>
 
 <style scoped>
+.connection-input {
+  --settings-control-width: 280px;
+}
+
 .section__compatibility {
   margin-top: 16px;
 }
 .section__notice {
   margin-bottom: 20px;
 }
-.section__grid {
-  display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
+.section__test-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .section__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-top: 16px;
+}
+
+.section__test-action {
+  margin-inline-start: auto;
 }
 
 .section__feedback {
@@ -193,18 +217,6 @@ const errorMessage = computed(() => {
 }
 
 .section__feedback--err {
-  color: var(--color-error);
-}
-
-.section__hint {
-  max-width: 560px;
-  margin: 12px 0 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--color-on-surface-variant);
-}
-
-.section__hint--error {
   color: var(--color-error);
 }
 </style>

@@ -5,36 +5,13 @@ import {
   CorePalette,
   Contrast,
   customColor,
+  lstarFromArgb,
   type Theme,
 } from '@material/material-color-utilities';
 import type { UiPrefs } from '@/lib/schema';
-// ─── Color Schemes ──────────────────────────────────────
 
-interface ColorSchemeDefinition {
-  /** Unique identifier stored in config (kebab-case). */
-  id: UiPrefs['colorScheme'];
-  /** i18n key for the scheme name. */
-  labelKey: string;
-  /** Seed hex fed to MCU `themeFromSourceColor`. */
-  seed: string;
-}
-
-/** Rayburst purple is the default; other seeds are explicit user choices. */
-export const COLOR_SCHEMES: ColorSchemeDefinition[] = [
-  { id: 'rayburst', labelKey: 'options_color_scheme_rayburst', seed: '#7B3ED1' },
-  { id: 'amber', labelKey: 'options_color_scheme_amber', seed: '#E0A422' },
-  { id: 'space', labelKey: 'options_color_scheme_space', seed: '#4A6CF7' },
-  { id: 'mint', labelKey: 'options_color_scheme_mint', seed: '#10B981' },
-  { id: 'rose', labelKey: 'options_color_scheme_rose', seed: '#F43F5E' },
-  { id: 'coral', labelKey: 'options_color_scheme_coral', seed: '#F97316' },
-  { id: 'glacier', labelKey: 'options_color_scheme_glacier', seed: '#06B6D4' },
-  { id: 'evergreen', labelKey: 'options_color_scheme_evergreen', seed: '#15803D' },
-  { id: 'graphite', labelKey: 'options_color_scheme_graphite', seed: '#6B7280' },
-  { id: 'sakura', labelKey: 'options_color_scheme_sakura', seed: '#EC4899' },
-];
-
-export function resolveScheme(id: string | undefined): ColorSchemeDefinition {
-  return COLOR_SCHEMES.find((s) => s.id === id) ?? COLOR_SCHEMES[0]!;
+export function resolveAccentSeed(scheme: UiPrefs['colorScheme']): string {
+  return scheme === 'system' ? '#7B3ED1' : scheme;
 }
 
 // ─── M3 Palette → CSS Variables ─────────────────────────
@@ -112,10 +89,14 @@ interface ThemeVarsInput {
 
 /** Generate every themed CSS custom property for a seed + mode. */
 export function createThemeVars({ seedHex, isDark }: ThemeVarsInput): Record<string, string> {
-  const m3Theme = themeFromSourceColor(argbFromHex(seedHex));
+  const accent = argbFromHex(seedHex);
+  const m3Theme = themeFromSourceColor(accent);
   const scheme = isDark ? m3Theme.schemes.dark : m3Theme.schemes.light;
   const json = scheme.toJSON() as Record<string, number>;
-  const vars: Record<string, string> = {};
+  const vars: Record<string, string> = {
+    '--color-accent': hexFromArgb(accent),
+    '--color-on-accent': lstarFromArgb(accent) >= 50 ? '#000000' : '#ffffff',
+  };
 
   for (const [mcuKey, cssVar] of Object.entries(MCU_TO_CSS)) {
     const argb = json[mcuKey];

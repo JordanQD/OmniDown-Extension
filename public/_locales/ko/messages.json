@@ -1,13 +1,40 @@
 {
+  "options_color_red": {
+    "message": "빨강"
+  },
+  "options_color_green": {
+    "message": "초록"
+  },
+  "options_color_blue": {
+    "message": "파랑"
+  },
+  "options_color_custom_label": {
+    "message": "사용자 지정 색"
+  },
+  "options_about_upstream": {
+    "message": "원본 프로젝트"
+  },
+  "options_section_about": {
+    "message": "정보"
+  },
+  "options_about_description": {
+    "message": "OmniDown용 브라우저 확장 프로그램입니다."
+  },
+  "options_about_feedback": {
+    "message": "문제 신고 또는 기능 제안"
+  },
+  "options_about_credits": {
+    "message": "감사의 말"
+  },
   "options_website": {
     "message": "공식 웹사이트"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "다운로드와 발견한 미디어를 Rayburst로 전송하세요. 웹페이지 미디어 탐지, 미리보기, 캡처 도구를 제공합니다.",
+    "message": "다운로드와 발견한 미디어를 OmniDown로 전송하세요. 웹페이지 미디어 탐지, 미리보기, 캡처 도구를 제공합니다.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +58,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Rayburst 실행",
+    "message": "OmniDown 실행",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Rayburst 열기",
+    "message": "OmniDown 열기",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "Rayburst에 연결할 수 없습니다",
+    "message": "OmniDown에 연결할 수 없습니다",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +114,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Rayburst로 다운로드",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "OmniDown로 다운로드",
+    "description": "Context menu item for downloading a link with OmniDown"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +130,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "연결됨 · Rayburst",
+    "message": "연결됨 · OmniDown",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +154,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "OmniDown Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -158,6 +185,12 @@
   "options_changes_indicator": {
     "message": "저장되지 않은 변경사항",
     "description": "Indicator text showing there are unsaved modifications"
+  },
+  "options_color_custom": {
+    "message": "사용자 지정"
+  },
+  "options_color_picker": {
+    "message": "색 선택"
   },
   "options_color_scheme": {
     "message": "색상 구성",
@@ -220,7 +253,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "설정의 API 비밀키가 Rayburst 구성과 일치하는지 확인하세요.",
+    "message": "설정의 API 비밀키가 OmniDown 구성과 일치하는지 확인하세요.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -238,7 +271,7 @@
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Rayburst가 실행 중인지 확인하세요. API 포트: $1",
+    "message": "OmniDown가 실행 중인지 확인하세요. API 포트: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
@@ -256,15 +289,15 @@
     "description": "Language option: follow browser language"
   },
   "options_locale_auto_desc": {
-    "message": "브라우저 언어를 따릅니다",
+    "message": "시스템 언어 사용",
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Rayburst를 사용할 수 없을 때",
+    "message": "OmniDown를 사용할 수 없을 때",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Rayburst 실행",
+    "message": "OmniDown 실행",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +309,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "브라우저 링크로 Rayburst 실행 (이전 방식)",
+    "message": "브라우저 링크로 OmniDown 실행 (이전 방식)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +343,7 @@
     "message": "http://나 포트 없이 호스트 이름 또는 IP 주소를 입력하세요."
   },
   "options_api_host_remote_hint": {
-    "message": "다운로드는 쿠키와 로그인 정보와 함께 이 주소의 컴퓨터에 있는 Rayburst로 전송됩니다. 신뢰할 수 있는 네트워크에서만 사용하세요. 해당 컴퓨터의 Rayburst에서 원격 접근을 허용하고 API 비밀 키를 설정하세요."
+    "message": "다운로드는 쿠키와 로그인 정보와 함께 이 주소의 컴퓨터에 있는 OmniDown로 전송됩니다. 신뢰할 수 있는 네트워크에서만 사용하세요. 해당 컴퓨터의 OmniDown에서 원격 접근을 허용하고 API 비밀 키를 설정하세요."
   },
   "options_api_port_label": {
     "message": "API 포트",
@@ -325,7 +358,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Rayburst에 연결할 수 없습니다",
+    "message": "OmniDown에 연결할 수 없습니다",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +374,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Rayburst로 보낸 후 팝업 표시"
+    "message": "OmniDown로 보낸 후 팝업 표시"
   },
   "options_forward_request_headers_label": {
     "message": "요청 헤더 전달",
@@ -356,7 +389,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "쿠키를 Rayburst로 전달하려면 쿠키 및 사이트 권한을 허용하세요.",
+    "message": "쿠키를 OmniDown로 전달하려면 쿠키 및 사이트 권한을 허용하세요.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +413,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "비공개 창의 다운로드가 Rayburst로 전달되며 작업 목록과 기록에 표시됩니다. 브라우저에서도 이 확장 프로그램을 비공개 창에서 허용해야 합니다.",
+    "message": "비공개 창의 다운로드가 OmniDown로 전달되며 작업 목록과 기록에 표시됩니다. 브라우저에서도 이 확장 프로그램을 비공개 창에서 허용해야 합니다.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +421,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "예: 링크 해제 확장 프로그램이 시작한 다운로드. Rayburst는 같은 파일을 받을 수 있는지 확인한 후에만 넘겨받습니다.",
+    "message": "예: 링크 해제 확장 프로그램이 시작한 다운로드. OmniDown는 같은 파일을 받을 수 있는지 확인한 후에만 넘겨받습니다.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +437,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "Rayburst로 넘기기",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "OmniDown로 넘기기",
+    "description": "Option label for routing unknown-size downloads to OmniDown."
   },
   "options_min_size_unknown_skip": {
     "message": "브라우저로 넘기기",
@@ -423,7 +456,7 @@
     "message": "브라우저에서 다운로드 중"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst가 제때 응답하지 않아 브라우저가 이 다운로드를 계속합니다."
+    "message": "OmniDown가 제때 응답하지 않아 브라우저가 이 다운로드를 계속합니다."
   },
   "notification_duplicate_guard_title": {
     "message": "작업이 제출됨",
@@ -434,7 +467,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "브라우저 링크로 Rayburst를 실행하도록 설정하려면 클릭하세요.",
+    "message": "브라우저 링크로 OmniDown를 실행하도록 설정하려면 클릭하세요.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +503,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "Rayburst로 보내기",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "OmniDown로 보내기",
+    "description": "Option label for routing a matched extension to OmniDown."
   },
   "options_file_extension_action_skip": {
     "message": "브라우저 사용",
@@ -554,7 +587,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "Rayburst 시작 중",
+    "message": "OmniDown 시작 중",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +595,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "Rayburst를 시작할 수 없음",
+    "message": "OmniDown를 시작할 수 없음",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Rayburst가 설치되어 있고 API 설정이 올바른지 확인하세요.",
+    "message": "OmniDown가 설치되어 있고 API 설정이 올바른지 확인하세요.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "대신 브라우저가 링크로 Rayburst를 실행할 수 있습니다.",
+    "message": "대신 브라우저가 링크로 OmniDown를 실행할 수 있습니다.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +813,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "Rayburst에 다운로드를 생성했습니다.",
+    "message": "OmniDown에 다운로드를 생성했습니다.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +833,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "이 데스크톱 버전은 스트림을 다운로드할 수 없습니다. 최신 Rayburst를 설치하세요.",
+    "message": "이 데스크톱 버전은 스트림을 다운로드할 수 없습니다. 최신 OmniDown를 설치하세요.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +845,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Rayburst를 시작하고 연결 설정을 확인하세요.",
+    "message": "OmniDown를 시작하고 연결 설정을 확인하세요.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +861,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "0이면 Rayburst에서 중지할 때까지 녹화합니다.",
+    "message": "0이면 OmniDown에서 중지할 때까지 녹화합니다.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -855,12 +888,12 @@
     "message": "확인 취소 중…",
     "description": "Media discovery: cancelling"
   },
-  "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+  "options_color_scheme_OmniDown": {
+    "message": "OmniDown"
   },
   "brand_tagline": {
     "message": "연동 브라우저 확장 프로그램을 새롭게 정의합니다",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized OmniDown Connect brand slogan"
   },
   "resources_current": {
     "message": "현재 페이지"
@@ -1148,10 +1181,10 @@
     "message": "지원되지 않는 데스크톱 버전"
   },
   "connection_upgrade_hint": {
-    "message": "최신 Rayburst를 설치한 후 다시 연결하세요."
+    "message": "최신 OmniDown를 설치한 후 다시 연결하세요."
   },
   "connection_legacy_title": {
-    "message": "최신 Rayburst로 업데이트하세요",
+    "message": "최신 OmniDown로 업데이트하세요",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1168,20 +1201,20 @@
     "message": "닫기",
     "description": "Accessible label of the button that closes the popup update notice"
   },
-  "connection_get_rayburst": {
-    "message": "Rayburst 다운로드"
+  "connection_get_omnidown": {
+    "message": "OmniDown 다운로드"
   },
   "connection_check_again": {
     "message": "다시 확인"
   },
   "error_engine_starting": {
-    "message": "Rayburst 엔진 시작 중"
+    "message": "OmniDown 엔진 시작 중"
   },
   "error_engine_unavailable": {
-    "message": "Rayburst 엔진을 사용할 수 없음"
+    "message": "OmniDown 엔진을 사용할 수 없음"
   },
   "error_engine_hint": {
-    "message": "Rayburst를 열어 엔진을 확인한 후 다시 연결하세요."
+    "message": "OmniDown를 열어 엔진을 확인한 후 다시 연결하세요."
   },
   "popup_site_rules": {
     "message": "현재 사이트"

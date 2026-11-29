@@ -16,8 +16,8 @@
  */
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { browser } from 'wxt/browser';
-import { NConfigProvider, NIcon, createDiscreteApi } from 'naive-ui';
-import { GlobeOutline, OpenOutline } from '@vicons/ionicons5';
+import { NConfigProvider, createDiscreteApi } from 'naive-ui';
+import { createI18n as createWinI18n, i18nKey as winI18nKey, normalizeLocale } from 'winuionweb';
 import {
   loadDesktopMemory,
   loadSnapshot,
@@ -63,6 +63,7 @@ import {
 } from '@/lib/browser';
 import { deepEqual, jsonClone } from '@/shared/json';
 import { useAppTheme } from '@/shared/theme';
+import { systemUiPreferences } from '@/shared/system-ui';
 import { createI18n, I18N_KEY, useNaiveLocale } from '@/shared/i18n/engine';
 
 import MediaSettingsSection from './components/MediaSettingsSection.vue';
@@ -73,23 +74,47 @@ import RulesSection from './components/RulesSection.vue';
 import AppearanceSection from './components/AppearanceSection.vue';
 import MaintenanceSection from './components/MaintenanceSection.vue';
 import SettingsActionBar from './components/SettingsActionBar.vue';
-import LanguageSection from './components/LanguageSection.vue';
-import BrandLogo from '@/shared/components/BrandLogo.vue';
+import AboutSection from './components/AboutSection.vue';
 
 // ─── Theme + i18n ───────────────────────────────────────
 
 const theme = useAppTheme();
-const i18nCtx = createI18n('auto', { localeApi: browser.i18n });
+const i18nCtx = createI18n('auto', {
+  localeApi: browser.i18n,
+  systemLanguages: () => systemUiPreferences.value?.languages,
+});
 provide(I18N_KEY, i18nCtx);
-const { t: i18n, tEn: i18nEn, tSub: i18nSub, effectiveLocale } = i18nCtx;
+const { t: i18n, effectiveLocale } = i18nCtx;
+const winI18n = computed(() => {
+  const locale = normalizeLocale(effectiveLocale.value);
+  return createWinI18n(locale, {
+    [locale]: {
+      'text.red': i18n('options_color_red', 'Red'),
+      'text.green': i18n('options_color_green', 'Green'),
+      'text.blue': i18n('options_color_blue', 'Blue'),
+    },
+  });
+});
+provide(winI18nKey, {
+  get locale() {
+    return winI18n.value.locale;
+  },
+  t: (key: string, values?: Parameters<typeof winI18n.value.t>[1]) => winI18n.value.t(key, values),
+});
 const { naiveLocale, naiveDateLocale } = useNaiveLocale(effectiveLocale);
-
-/** Bilingual display for the Language section title. */
-function i18nBilingual(key: string, enFallback: string): string {
-  const native = i18n(key, enFallback);
-  const en = i18nEn(key, enFallback);
-  return native === en ? native : `${native} / ${en}`;
-}
+const optionsThemeOverrides = computed<typeof theme.themeOverrides.value>(() => ({
+  ...theme.themeOverrides.value,
+  DataTable: {
+    borderRadius: '4px',
+    borderColor: 'var(--card-stroke)',
+    thColor: 'var(--layer-default)',
+    thFontWeight: '600',
+    thTextColor: 'var(--text-primary)',
+    tdColor: 'var(--card-bg)',
+    tdColorHover: 'var(--subtle-secondary)',
+    tdTextColor: 'var(--text-primary)',
+  },
+}));
 
 const { message: toast } = createDiscreteApi(['message'], {
   configProviderProps: computed(() => ({
@@ -110,11 +135,12 @@ const SECTION_ORDER = [
   'media',
   'rules',
   'appearance',
-  'language',
   'diagnostics',
+  'about',
 ] as const;
 
-const initialSection = new URL(window.location.href).hash.slice(1);
+const requestedSection = new URL(window.location.href).hash.slice(1);
+const initialSection = requestedSection === 'language' ? 'appearance' : requestedSection;
 const activeSection = ref<string>(
   SECTION_ORDER.some((id) => id === initialSection) ? initialSection : 'connection',
 );
@@ -130,7 +156,7 @@ function selectSection(id: string): void {
 }
 
 const canControlDownloadUi = !import.meta.env.FIREFOX;
-const extensionVersion = browser.runtime.getManifest().version;
+const { name: appName, version: extensionVersion } = browser.runtime.getManifest();
 
 const draft = ref<StorageSnapshot>(createDefaultSnapshot());
 const saved = ref<StorageSnapshot>(createDefaultSnapshot());
@@ -211,9 +237,16 @@ function handleThemeChange(value: string): void {
 
 function handleColorSchemeChange(value: string): void {
   const colorScheme = parseUiPrefs({ colorScheme: value }).colorScheme;
-  draft.value.uiPrefs.colorScheme = colorScheme;
+  const previous = draft.value.uiPrefs;
+  const customAccent =
+    colorScheme !== 'system'
+      ? colorScheme
+      : previous.colorScheme !== 'system'
+        ? previous.colorScheme
+        : previous.customAccent;
+  draft.value.uiPrefs = { ...previous, colorScheme, customAccent };
   theme.setColorScheme(colorScheme);
-  void persistImmediate(() => updateUiPrefs({ colorScheme }));
+  void persistImmediate(() => updateUiPrefs({ colorScheme, customAccent }));
 }
 
 function handleLocaleChange(value: string): void {
@@ -287,7 +320,7 @@ async function handleForwardCookiesChange(value: boolean): Promise<void> {
   toast.warning(
     i18n(
       'options_permission_cookies_denied',
-      'Grant cookie and site permissions to forward cookies to Rayburst.',
+      'Grant cookie and site permissions to forward cookies to OmniDown.',
     ),
   );
 }
@@ -380,7 +413,7 @@ function exportSettingsBackup(): void {
       extensionVersion,
     });
     const date = new Date().toISOString().slice(0, 10);
-    downloadJson(`rayburst-connect-settings-backup-${date}.json`, backup);
+    downloadJson(`omnidown-connect-settings-backup-${date}.json`, backup);
     toast.success(i18n('options_settings_backup_exported', 'Backup exported'));
   } catch {
     toast.error(i18n('options_settings_backup_export_error', 'Failed to export backup'));
@@ -394,7 +427,7 @@ async function exportDiagnosticReport(): Promise<void> {
       getDiagnosticEvents(),
       browser.permissions.getAll(),
     ]);
-    downloadJson(`rayburst-diagnostic-${Date.now()}.json`, {
+    downloadJson(`omnidown-diagnostic-${Date.now()}.json`, {
       formatVersion: 1,
       exportedAt: new Date().toISOString(),
       extension: {
@@ -559,138 +592,108 @@ onUnmounted(() => {
 <template>
   <NConfigProvider
     :theme="theme.naiveTheme.value"
-    :theme-overrides="theme.themeOverrides.value"
+    :theme-overrides="optionsThemeOverrides"
     :locale="naiveLocale"
     :date-locale="naiveDateLocale"
     inline-theme-disabled
   >
-    <div class="options-root">
-      <!-- ── Header ──────────────────────────────────────────── -->
-      <header class="options-header">
-        <div class="options-header__brand">
-          <div class="options-header__icon">
-            <BrandLogo />
-          </div>
-          <div>
-            <h1 class="options-header__title">
-              {{ i18n('options_header_title', 'Rayburst Connect') }}
-            </h1>
-            <p class="options-header__subtitle">
-              {{ i18n('options_header_subtitle', 'Extension Settings') }}
-            </p>
-          </div>
-        </div>
-        <a
-          class="options-website"
-          href="https://github.com/JordanQD/OmniDown-Extension/tree/connect-v2"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <NIcon :size="18" aria-hidden="true"><GlobeOutline /></NIcon>
-          <span>{{ i18n('options_website', 'Website') }}</span>
-          <NIcon :size="14" aria-hidden="true"><OpenOutline /></NIcon>
-        </a>
-      </header>
-
+    <div
+      class="options-root win-theme-scope"
+      :lang="effectiveLocale.replace('_', '-')"
+      :dir="['ar', 'fa'].includes(effectiveLocale) ? 'rtl' : 'ltr'"
+      :class="theme.isDark.value ? 'theme-dark' : 'theme-light'"
+    >
       <!-- ── Body: Nav + Content ─────────────────────────────── -->
       <div class="options-body">
-        <OptionsNav :active="activeSection" @select="selectSection" />
+        <OptionsNav :active="activeSection" :app-name="appName" @select="selectSection" />
 
         <main class="options-content">
           <Transition :name="sectionTransition" mode="out-in">
             <!-- Connection -->
             <div v-if="activeSection === 'connection'" key="connection" class="section-wrapper">
-              <h2 class="section-title">{{ i18n('options_section_connection', 'Connection') }}</h2>
-              <div class="card">
-                <ConnectionSection
-                  :host="draft.connection.host"
-                  :port="draft.connection.port"
-                  :secret="draft.connection.secret"
-                  :status="connectionStatus"
-                  :version="connectionVersion"
-                  :desktop="knownDesktop"
-                  :error="connectionError"
-                  :testing="testingConnection"
-                  @update:host="draft.connection.host = $event"
-                  @update:port="draft.connection.port = $event"
-                  @update:secret="draft.connection.secret = $event"
-                  @test="testConnection"
-                />
-              </div>
+              <h1 class="section-title">{{ i18n('options_section_connection', 'Connection') }}</h1>
+              <ConnectionSection
+                :host="draft.connection.host"
+                :port="draft.connection.port"
+                :secret="draft.connection.secret"
+                :status="connectionStatus"
+                :version="connectionVersion"
+                :desktop="knownDesktop"
+                :error="connectionError"
+                :testing="testingConnection"
+                @update:host="draft.connection.host = $event"
+                @update:port="draft.connection.port = $event"
+                @update:secret="draft.connection.secret = $event"
+                @test="testConnection"
+              />
             </div>
 
             <!-- Behavior -->
             <div v-else-if="activeSection === 'behavior'" key="behavior" class="section-wrapper">
-              <h2 class="section-title">
+              <h1 class="section-title">
                 {{ i18n('options_section_behavior', 'Download') }}
-              </h2>
-              <div class="card">
-                <BehaviorSection
-                  :enabled="draft.settings.enabled"
-                  :interception-scope="draft.settings.interceptionScope"
-                  :hide-download-bar="draft.settings.hideDownloadBar"
-                  :show-popup-after-handoff="draft.settings.showPopupAfterHandoff"
-                  :can-control-download-ui="canControlDownloadUi"
-                  :desktop-unavailable="draft.settings.desktopUnavailable"
-                  :forward-request-headers="draft.settings.forwardRequestHeaders"
-                  :forward-cookies="draft.settings.forwardCookies"
-                  :alt-click-bypass="draft.settings.altClickBypass"
-                  @update:enabled="handleEnabledChange"
-                  @update:scope="handleInterceptionScopeChange"
-                  @update:hide-download-bar="handleHideDownloadBarChange"
-                  @update:desktop-unavailable="
-                    draft.settings.desktopUnavailable = {
-                      ...draft.settings.desktopUnavailable,
-                      ...$event,
-                    }
-                  "
-                  @update:forward-request-headers="draft.settings.forwardRequestHeaders = $event"
-                  @update:forward-cookies="handleForwardCookiesChange"
-                  @update:alt-click-bypass="draft.settings.altClickBypass = $event"
-                  @update:show-popup-after-handoff="draft.settings.showPopupAfterHandoff = $event"
-                />
-              </div>
+              </h1>
+              <BehaviorSection
+                :enabled="draft.settings.enabled"
+                :interception-scope="draft.settings.interceptionScope"
+                :hide-download-bar="draft.settings.hideDownloadBar"
+                :show-popup-after-handoff="draft.settings.showPopupAfterHandoff"
+                :can-control-download-ui="canControlDownloadUi"
+                :desktop-unavailable="draft.settings.desktopUnavailable"
+                :forward-request-headers="draft.settings.forwardRequestHeaders"
+                :forward-cookies="draft.settings.forwardCookies"
+                :alt-click-bypass="draft.settings.altClickBypass"
+                @update:enabled="handleEnabledChange"
+                @update:scope="handleInterceptionScopeChange"
+                @update:hide-download-bar="handleHideDownloadBarChange"
+                @update:desktop-unavailable="
+                  draft.settings.desktopUnavailable = {
+                    ...draft.settings.desktopUnavailable,
+                    ...$event,
+                  }
+                "
+                @update:forward-request-headers="draft.settings.forwardRequestHeaders = $event"
+                @update:forward-cookies="handleForwardCookiesChange"
+                @update:alt-click-bypass="draft.settings.altClickBypass = $event"
+                @update:show-popup-after-handoff="draft.settings.showPopupAfterHandoff = $event"
+              />
             </div>
 
             <!-- Rules -->
             <div v-else-if="activeSection === 'rules'" key="rules" class="section-wrapper">
-              <h2 class="section-title">{{ i18n('options_section_rules', 'Rules') }}</h2>
-              <div class="card">
-                <RulesSection
-                  :duplicate-guard="draft.settings.duplicateGuard"
-                  :minimum-file-size="draft.settings.minimumFileSize"
-                  :file-extension-rule="draft.settings.fileExtensionRule"
-                  :site-rules="draft.siteRules"
-                  @update:duplicate-guard="
-                    draft.settings.duplicateGuard = { ...draft.settings.duplicateGuard, ...$event }
-                  "
-                  @update:minimum-file-size="
-                    draft.settings.minimumFileSize = {
-                      ...draft.settings.minimumFileSize,
-                      ...$event,
-                    }
-                  "
-                  @update:file-extension-rule="
-                    draft.settings.fileExtensionRule = {
-                      ...draft.settings.fileExtensionRule,
-                      ...$event,
-                    }
-                  "
-                  @add-site-rule="handleAddSiteRule"
-                  @remove-site-rule="handleRemoveSiteRule"
-                />
-              </div>
+              <h1 class="section-title">{{ i18n('options_section_rules', 'Rules') }}</h1>
+              <RulesSection
+                :duplicate-guard="draft.settings.duplicateGuard"
+                :minimum-file-size="draft.settings.minimumFileSize"
+                :file-extension-rule="draft.settings.fileExtensionRule"
+                :site-rules="draft.siteRules"
+                @update:duplicate-guard="
+                  draft.settings.duplicateGuard = { ...draft.settings.duplicateGuard, ...$event }
+                "
+                @update:minimum-file-size="
+                  draft.settings.minimumFileSize = {
+                    ...draft.settings.minimumFileSize,
+                    ...$event,
+                  }
+                "
+                @update:file-extension-rule="
+                  draft.settings.fileExtensionRule = {
+                    ...draft.settings.fileExtensionRule,
+                    ...$event,
+                  }
+                "
+                @add-site-rule="handleAddSiteRule"
+                @remove-site-rule="handleRemoveSiteRule"
+              />
             </div>
 
             <div v-else-if="activeSection === 'media'" key="media" class="section-wrapper">
-              <h2 class="section-title">{{ i18n('sniffer_tab') }}</h2>
-              <div class="card">
-                <MediaSettingsSection
-                  :value="draft.settings.mediaDiscovery"
-                  :staged="staged !== null"
-                  @change="handleMediaChange"
-                />
-              </div>
+              <h1 class="section-title">{{ i18n('sniffer_tab') }}</h1>
+              <MediaSettingsSection
+                :value="draft.settings.mediaDiscovery"
+                :staged="staged !== null"
+                @change="handleMediaChange"
+              />
             </div>
 
             <!-- Appearance -->
@@ -699,28 +702,16 @@ onUnmounted(() => {
               key="appearance"
               class="section-wrapper"
             >
-              <h2 class="section-title">{{ i18n('options_section_appearance', 'Appearance') }}</h2>
-              <div class="card">
-                <AppearanceSection
-                  :theme="draft.uiPrefs.theme"
-                  :color-scheme="draft.uiPrefs.colorScheme"
-                  @update:theme="handleThemeChange"
-                  @update:color-scheme="handleColorSchemeChange"
-                />
-              </div>
-            </div>
-
-            <!-- Language -->
-            <div v-else-if="activeSection === 'language'" key="language" class="section-wrapper">
-              <h2 class="section-title">
-                {{ i18nBilingual('options_section_language', 'Language') }}
-              </h2>
-              <div class="card">
-                <LanguageSection
-                  :locale="draft.uiPrefs.locale"
-                  @update:locale="handleLocaleChange"
-                />
-              </div>
+              <h1 class="section-title">{{ i18n('options_section_appearance', 'Appearance') }}</h1>
+              <AppearanceSection
+                :theme="draft.uiPrefs.theme"
+                :locale="draft.uiPrefs.locale"
+                :color-scheme="draft.uiPrefs.colorScheme"
+                :custom-accent="draft.uiPrefs.customAccent"
+                @update:theme="handleThemeChange"
+                @update:locale="handleLocaleChange"
+                @update:color-scheme="handleColorSchemeChange"
+              />
             </div>
 
             <!-- Maintenance -->
@@ -729,105 +720,58 @@ onUnmounted(() => {
               key="maintenance"
               class="section-wrapper"
             >
-              <h2 class="section-title">
+              <h1 class="section-title">
                 {{ i18n('options_section_maintenance', 'Maintenance') }}
-              </h2>
-              <div class="card">
-                <MaintenanceSection
-                  :events="diagnosticEvents"
-                  :max-diagnostic-events="draft.diagnostics.maxEvents"
-                  @update:max-diagnostic-events="draft.diagnostics.maxEvents = $event"
-                  @export-settings="exportSettingsBackup"
-                  @import-settings="importSettingsBackup"
-                  @reset-settings="stageFactoryReset"
-                  @clear-diagnostics="handleClearDiagnosticLog"
-                  @export-diagnostics="exportDiagnosticReport"
-                />
-              </div>
+              </h1>
+              <MaintenanceSection
+                :events="diagnosticEvents"
+                :max-diagnostic-events="draft.diagnostics.maxEvents"
+                @update:max-diagnostic-events="draft.diagnostics.maxEvents = $event"
+                @export-settings="exportSettingsBackup"
+                @import-settings="importSettingsBackup"
+                @reset-settings="stageFactoryReset"
+                @clear-diagnostics="handleClearDiagnosticLog"
+                @export-diagnostics="exportDiagnosticReport"
+              />
+            </div>
+            <div v-else-if="activeSection === 'about'" key="about" class="section-wrapper">
+              <h1 class="section-title">{{ i18n('options_section_about', 'About') }}</h1>
+              <AboutSection :app-name="appName" :version="extensionVersion" />
             </div>
           </Transition>
           <SettingsActionBar :is-dirty="isDirty" @save="handleSave" @discard="handleDiscard" />
         </main>
       </div>
-
-      <!-- ── Footer ──────────────────────────────────────────── -->
-      <footer class="options-footer">
-        <p>{{ i18n('brand_tagline', 'Redefining the companion browser extension') }}</p>
-        {{ i18nSub('options_footer', [extensionVersion], `Rayburst Connect v${extensionVersion}`) }}
-      </footer>
     </div>
   </NConfigProvider>
 </template>
 
 <style scoped>
+:global(html.theme-light),
+:global(html.theme-dark),
+.options-root {
+  --accent-base: var(--color-accent, var(--color-primary));
+  --accent-label: var(--color-on-accent, var(--color-on-primary));
+  --accent-hover: color-mix(in srgb, var(--accent-base) 88%, var(--accent-label));
+  --accent-pressed: color-mix(in srgb, var(--accent-base) 76%, var(--accent-label));
+  --AccentFillColorDefaultBrush: var(--accent-base);
+  --AccentFillColorSecondaryBrush: var(--accent-hover);
+  --AccentFillColorTertiaryBrush: var(--accent-pressed);
+  --TextOnAccentFillColorPrimaryBrush: var(--accent-label);
+}
+
 .options-root {
   min-height: 100vh;
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-  font-family: var(--font-sans);
+  background: var(--app-bg);
+  color: var(--text-primary);
+  color-scheme: light;
+  font-family: 'Segoe UI Variable', 'Segoe UI', var(--font-sans);
   display: flex;
   flex-direction: column;
 }
 
-/* ── Header ──────────────────────────────────────────────────── */
-.options-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  padding: 28px 32px 16px;
-  border-bottom: 1px solid var(--color-outline-variant);
-  background: var(--color-surface-container-low);
-}
-
-.options-header__brand {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.options-website {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
-  color: var(--color-on-surface-variant);
-  background: var(--color-surface);
-  border: 1px solid var(--color-outline-variant);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  border-radius: 10px;
-}
-
-.options-website:hover {
-  border-color: var(--color-primary);
-  background: var(--color-surface-container-high);
-}
-
-.options-website:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
-}
-
-.options-header__icon {
-  color: var(--color-primary);
-}
-
-.options-header__title {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--color-on-surface);
-}
-
-.options-header__subtitle {
-  font-size: 13px;
-  color: var(--color-on-surface-variant);
-  margin-top: 1px;
+.options-root.theme-dark {
+  color-scheme: dark;
 }
 
 /* ── Body: dual-pane layout ──────────────────────────────────── */
@@ -835,45 +779,62 @@ onUnmounted(() => {
   display: flex;
   flex: 1;
   width: 100%;
-  margin: 0 auto;
-  padding: 16px 24px;
 }
 
 .options-content {
-  flex: 3;
+  --settings-card-inline-padding: 16px;
+  /* The card adds a border and the library offsets its icon by 2px. */
+  --settings-card-icon-inset: calc(var(--settings-card-inline-padding) + 3px);
+  flex: 1;
   min-width: 0;
-  padding: 8px 32px 32px 16px;
-  border-left: 1px solid var(--color-outline-variant);
+  max-width: calc(1064px + 48px);
+  margin-inline: auto;
+  padding: 24px;
 }
 
-/* ── Footer ──────────────────────────────────────────────────── */
-.options-footer {
-  text-align: center;
-  font-size: 12px;
-  color: var(--color-on-surface-variant);
-  opacity: 0.5;
-  padding: 16px;
-  border-top: 1px solid var(--color-outline-variant);
+.options-content :deep(.win-settings-card) {
+  margin-block-end: 4px;
+  min-height: 70px;
 }
 
-.options-footer p {
-  margin: 0 0 6px;
-  text-wrap: balance;
+.options-content :deep(.win-settings-card-surface) {
+  min-height: 68px;
+  padding: 14px var(--settings-card-inline-padding);
+}
+
+.options-content :deep(.settings-subpanel) {
+  gap: 0;
+  padding-block-start: 0;
+}
+
+.options-content .section-title {
+  margin-bottom: 20px;
+  color: var(--text-primary);
+  font-size: 28px;
+  line-height: 1.25;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* ── Responsive: ≤640px → stacked layout ─────────────────────── */
 @media (max-width: 640px) {
   .options-body {
     flex-direction: column;
+    gap: 0;
     padding: 0;
   }
 
   .options-content {
+    width: 100%;
     padding: 16px;
   }
+}
+</style>
 
-  .options-header {
-    padding: 20px 16px 12px;
-  }
+<style>
+.win-field-control {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 </style>

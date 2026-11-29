@@ -1,74 +1,66 @@
 <script lang="ts" setup>
 /** Left-rail navigation for the Options page. */
-import { NIcon } from 'naive-ui';
-import {
-  LinkOutline,
-  SettingsOutline,
-  ListOutline,
-  VideocamOutline,
-  ColorPaletteOutline,
-  GlobeOutline,
-  ConstructOutline,
-} from '@vicons/ionicons5';
+import SettingsIcon from './SettingsIcon.vue';
 import { useI18n } from '@/shared/i18n/engine';
+import appIcon from '@/assets/icons/omnidown.png';
 
 defineProps<{
   active: string;
+  appName: string;
 }>();
 const emit = defineEmits<{ select: [id: string] }>();
 
-const { t, tEn } = useI18n();
-
-// Bilingual helper for the Language tab — always shows native + English
-function bilingual(key: string, enFallback: string): string {
-  const native = t(key, enFallback);
-  const en = tEn(key, enFallback);
-  return native === en ? native : `${native} / ${en}`;
-}
+const { t } = useI18n();
 
 const sections = [
   {
     id: 'connection',
-    icon: LinkOutline,
+    icon: 'link',
     label: () => t('options_section_connection', 'Connection'),
   },
   {
     id: 'behavior',
-    icon: SettingsOutline,
+    icon: 'arrow_download',
     label: () => t('options_section_behavior', 'Download'),
   },
-  { id: 'media', icon: VideocamOutline, label: () => t('sniffer_tab') },
-  { id: 'rules', icon: ListOutline, label: () => t('options_section_rules', 'Rules') },
+  { id: 'media', icon: 'video', label: () => t('sniffer_tab') },
+  { id: 'rules', icon: 'list', label: () => t('options_section_rules', 'Rules') },
   {
     id: 'appearance',
-    icon: ColorPaletteOutline,
+    icon: 'color',
     label: () => t('options_section_appearance', 'Appearance'),
   },
   {
-    id: 'language',
-    icon: GlobeOutline,
-    label: () => bilingual('options_section_language', 'Language'),
-  },
-  {
     id: 'diagnostics',
-    icon: ConstructOutline,
+    icon: 'toolbox',
     label: () => t('options_section_maintenance', 'Maintenance'),
   },
+  { id: 'about', icon: 'info', label: () => t('options_section_about', 'About') },
 ];
 </script>
 
 <template>
   <nav class="options-nav">
-    <button
-      v-for="s in sections"
-      :key="s.id"
-      type="button"
-      :class="['nav-item', { 'nav-item--active': active === s.id }]"
-      @click="emit('select', s.id)"
-    >
-      <NIcon :size="18" class="nav-item__icon"><component :is="s.icon" /></NIcon>
-      <span class="nav-item__label">{{ s.label() }}</span>
-    </button>
+    <header class="nav-brand">
+      <img :src="appIcon" alt="" width="24" height="24" />
+      <span>{{ appName }}</span>
+    </header>
+    <div class="nav-items">
+      <button
+        v-for="s in sections"
+        :key="s.id"
+        type="button"
+        :class="[
+          'nav-item',
+          { 'nav-item--active': active === s.id, 'nav-item--about': s.id === 'about' },
+        ]"
+        :aria-current="active === s.id ? 'page' : undefined"
+        @click="emit('select', s.id)"
+      >
+        <SettingsIcon :name="s.icon" :size="18" class="nav-item__icon" />
+        <span class="nav-item__label">{{ s.label() }}</span>
+      </button>
+    </div>
   </nav>
 </template>
 
@@ -76,28 +68,63 @@ const sections = [
 .options-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 8px;
-  flex: 1;
-  min-width: 150px;
+  align-self: flex-start;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  min-width: 0;
+  padding: 0 0 12px 12px;
+  flex: 0 0 clamp(200px, 22vw, 228px);
 }
 
-.nav-item {
+.nav-brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-radius: 10px;
+  min-height: 54px;
+  padding: 0 10px 0 16px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav-brand img {
+  flex: none;
+}
+
+.nav-items {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 4px 0;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 16px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 4px;
   border: none;
   background: transparent;
-  color: var(--color-on-surface-variant);
+  color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  text-align: left;
+  text-align: start;
   transition:
     background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
     color 0.15s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.nav-item--about {
+  margin-block-start: auto;
 }
 
 .nav-item:hover {
@@ -105,14 +132,21 @@ const sections = [
   color: var(--color-on-surface);
 }
 
-.nav-item--active {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
+.nav-item--active,
+.nav-item--active:hover {
+  background: var(--subtle-secondary, var(--color-surface-container-high));
+  color: var(--text-primary);
 }
 
-.nav-item--active:hover {
-  background: var(--color-primary-container);
-  filter: brightness(0.96);
+.nav-item--active::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 25%;
+  width: 3px;
+  height: 50%;
+  border-radius: 2px;
+  background: var(--accent-base);
+  content: '';
 }
 
 .nav-item__icon {
@@ -125,23 +159,28 @@ const sections = [
   text-overflow: ellipsis;
 }
 
-/* ── Responsive: collapse to icon-only on narrow viewports ─── */
+/* A horizontal rail keeps settings reachable on narrow viewports. */
 @media (max-width: 640px) {
   .options-nav {
-    flex-direction: row;
+    flex: none;
+    position: static;
+    height: auto;
     width: 100%;
+    padding: 0 8px;
+  }
+
+  .nav-items {
+    flex-direction: row;
     overflow-x: auto;
-    padding: 6px 12px;
-    gap: 4px;
   }
 
   .nav-item {
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px 12px;
-    font-size: 11px;
-    min-width: 64px;
-    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-item--about {
+    margin-block-start: 0;
+    margin-inline-start: auto;
   }
 }
 </style>

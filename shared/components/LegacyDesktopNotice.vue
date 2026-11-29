@@ -34,14 +34,14 @@ const { t, tSub } = useI18n();
       secondary
       type="primary"
       tag="a"
-      href="https://github.com/AnInsomniacy/rayburst/releases"
+      href="https://github.com/JordanQD/OmniDown"
       target="_blank"
       rel="noopener noreferrer"
     >
       <template #icon>
         <NIcon><DownloadOutline /></NIcon>
       </template>
-      {{ t('connection_get_rayburst') }}
+      {{ t('connection_get_omnidown') }}
     </NButton>
     <NButton
       v-if="layout === 'popup'"

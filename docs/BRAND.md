@@ -1,11 +1,11 @@
-# Rayburst Connect brand
+# OmniDown Connect brand
 
-Product: **Rayburst Connect**. Package: `rayburst-connect`.
+Product: **OmniDown Connect**. Internal package: `rayburst-connect`.
 
 Redefining the companion browser extension
 
-`public/icon/icon.svg` mirrors the desktop app’s `public/logo.svg`; both products use the same mark. WXT's official auto-icons module builds
-the required PNG sizes and manifest entries. UI surfaces use the source SVG directly.
+`assets/icons/omnidown.png` comes from the OmniDown desktop app. WXT's auto-icons module
+builds the required browser icon sizes and manifest entries from the same image the extension displays.
 `docs/brand/banner.png` is the English README banner (4:1, 2400×600) with the current slogan.
 `docs/brand/social-preview.png` (1280×640) is the GitHub social preview, set in the
 repository settings. Use no terminal punctuation in slogans, including translations.
@@ -19,7 +19,7 @@ The default color seed is `#7B3ED1`. Light and dark themes use Material Color Ut
 with separate semantic colors for information, warnings, errors and success. The
 popup, options and media frame share the theme module and pre-mount bootstrap.
 
-Use Rayburst Connect for the extension and Rayburst for the desktop destination.
+Use OmniDown Connect for the extension and OmniDown for the desktop destination.
 Names are not translated. Use the slogan in promotional material; use direct action
 labels in the interface. Review all project prose with Sepia.
 

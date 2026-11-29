@@ -1,13 +1,40 @@
 {
+  "options_color_red": {
+    "message": "紅色"
+  },
+  "options_color_green": {
+    "message": "綠色"
+  },
+  "options_color_blue": {
+    "message": "藍色"
+  },
+  "options_color_custom_label": {
+    "message": "自訂色彩"
+  },
+  "options_about_upstream": {
+    "message": "上游專案"
+  },
+  "options_section_about": {
+    "message": "關於"
+  },
+  "options_about_description": {
+    "message": "OmniDown 的瀏覽器搭配擴充功能。"
+  },
+  "options_about_feedback": {
+    "message": "回報問題或提出功能建議"
+  },
+  "options_about_credits": {
+    "message": "致謝"
+  },
   "options_website": {
     "message": "官方網站"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "將下載與找到的媒體傳送至 Rayburst，支援網頁嗅探、預覽與擷取工具。",
+    "message": "將下載與找到的媒體傳送至 OmniDown，支援網頁嗅探、預覽與擷取工具。",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +58,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "啟動 Rayburst",
+    "message": "啟動 OmniDown",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "開啟 Rayburst",
+    "message": "開啟 OmniDown",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "無法連線至 Rayburst",
+    "message": "無法連線至 OmniDown",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +114,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "使用 Rayburst 下載",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "使用 OmniDown 下載",
+    "description": "Context menu item for downloading a link with OmniDown"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +130,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "已連接 · Rayburst",
+    "message": "已連接 · OmniDown",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +154,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "OmniDown Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -158,6 +185,12 @@
   "options_changes_indicator": {
     "message": "未儲存的變更",
     "description": "Indicator text showing there are unsaved modifications"
+  },
+  "options_color_custom": {
+    "message": "自訂"
+  },
+  "options_color_picker": {
+    "message": "選擇色彩"
   },
   "options_color_scheme": {
     "message": "色彩方案",
@@ -220,7 +253,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "請檢查設定中的 API 密鑰是否與 Rayburst 配置一致。",
+    "message": "請檢查設定中的 API 密鑰是否與 OmniDown 配置一致。",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -238,7 +271,7 @@
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "請確保 Rayburst 正在運行。API 端口：$1",
+    "message": "請確保 OmniDown 正在運行。API 端口：$1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
@@ -256,15 +289,15 @@
     "description": "Language option: follow browser language"
   },
   "options_locale_auto_desc": {
-    "message": "跟隨瀏覽器語言",
+    "message": "跟隨系統語言",
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Rayburst 無法使用時",
+    "message": "OmniDown 無法使用時",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "啟動 Rayburst",
+    "message": "啟動 OmniDown",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +309,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "透過瀏覽器連結啟動 Rayburst（舊方式）",
+    "message": "透過瀏覽器連結啟動 OmniDown（舊方式）",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +343,7 @@
     "message": "請輸入主機名稱或 IP 位址，不要包含 http:// 或連接埠。"
   },
   "options_api_host_remote_hint": {
-    "message": "下載會連同 Cookie 與登入資訊一起傳送到該位址那台電腦上的 Rayburst，請只在可信任的網路中使用。需在那台電腦的 Rayburst 中開啟「允許遠端存取」並設定 API 密鑰。"
+    "message": "下載會連同 Cookie 與登入資訊一起傳送到該位址那台電腦上的 OmniDown，請只在可信任的網路中使用。需在那台電腦的 OmniDown 中開啟「允許遠端存取」並設定 API 密鑰。"
   },
   "options_api_port_label": {
     "message": "API 端口",
@@ -325,7 +358,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "無法連接到 Rayburst",
+    "message": "無法連接到 OmniDown",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +374,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "傳送到 Rayburst 後顯示彈出視窗"
+    "message": "傳送到 OmniDown 後顯示彈出視窗"
   },
   "options_forward_request_headers_label": {
     "message": "轉發請求標頭",
@@ -356,7 +389,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "請授予 Cookie 與網站權限，以將 Cookie 轉送至 Rayburst。",
+    "message": "請授予 Cookie 與網站權限，以將 Cookie 轉送至 OmniDown。",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +413,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "私密視窗中的下載會交給 Rayburst，並出現在其任務清單與歷史記錄中。瀏覽器也須允許此擴充功能在私密視窗中執行。",
+    "message": "私密視窗中的下載會交給 OmniDown，並出現在其任務清單與歷史記錄中。瀏覽器也須允許此擴充功能在私密視窗中執行。",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +421,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "例如由連結解析類擴充功能發起的下載。Rayburst 確認能取得同一檔案後才會接管。",
+    "message": "例如由連結解析類擴充功能發起的下載。OmniDown 確認能取得同一檔案後才會接管。",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +437,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "移交 Rayburst",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "移交 OmniDown",
+    "description": "Option label for routing unknown-size downloads to OmniDown."
   },
   "options_min_size_unknown_skip": {
     "message": "移交瀏覽器",
@@ -423,7 +456,7 @@
     "message": "已在瀏覽器中下載"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst 未及時回應，此下載已交由瀏覽器完成。"
+    "message": "OmniDown 未及時回應，此下載已交由瀏覽器完成。"
   },
   "notification_duplicate_guard_title": {
     "message": "任務已提交",
@@ -434,7 +467,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "點擊開啟「透過瀏覽器連結啟動 Rayburst」。",
+    "message": "點擊開啟「透過瀏覽器連結啟動 OmniDown」。",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +503,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "移交 Rayburst",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "移交 OmniDown",
+    "description": "Option label for routing a matched extension to OmniDown."
   },
   "options_file_extension_action_skip": {
     "message": "使用瀏覽器",
@@ -554,7 +587,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "正在啟動 Rayburst",
+    "message": "正在啟動 OmniDown",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +595,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "無法啟動 Rayburst",
+    "message": "無法啟動 OmniDown",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "請確認 Rayburst 已安裝，且 API 設定正確。",
+    "message": "請確認 OmniDown 已安裝，且 API 設定正確。",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "可以改由瀏覽器透過連結啟動 Rayburst。",
+    "message": "可以改由瀏覽器透過連結啟動 OmniDown。",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +813,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "已在 Rayburst 中建立下載。",
+    "message": "已在 OmniDown 中建立下載。",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +833,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "此版本的桌面端無法下載串流媒體，請安裝新版 Rayburst。",
+    "message": "此版本的桌面端無法下載串流媒體，請安裝新版 OmniDown。",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +845,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "請啟動 Rayburst 並檢查連線設定。",
+    "message": "請啟動 OmniDown 並檢查連線設定。",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +861,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "設為零會持續錄製，直到在 Rayburst 中結束錄製。",
+    "message": "設為零會持續錄製，直到在 OmniDown 中結束錄製。",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -855,12 +888,12 @@
     "message": "正在取消探測…",
     "description": "Media discovery: cancelling"
   },
-  "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+  "options_color_scheme_OmniDown": {
+    "message": "OmniDown"
   },
   "brand_tagline": {
     "message": "重新定義瀏覽器配套擴充功能",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized OmniDown Connect brand slogan"
   },
   "resources_current": {
     "message": "目前頁面"
@@ -1148,10 +1181,10 @@
     "message": "不支援此桌面版本"
   },
   "connection_upgrade_hint": {
-    "message": "請安裝新版 Rayburst 後重新連線。"
+    "message": "請安裝新版 OmniDown 後重新連線。"
   },
   "connection_legacy_title": {
-    "message": "建議更新到新版 Rayburst",
+    "message": "建議更新到新版 OmniDown",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1168,20 +1201,20 @@
     "message": "關閉",
     "description": "Accessible label of the button that closes the popup update notice"
   },
-  "connection_get_rayburst": {
-    "message": "取得 Rayburst"
+  "connection_get_omnidown": {
+    "message": "取得 OmniDown"
   },
   "connection_check_again": {
     "message": "重新檢查"
   },
   "error_engine_starting": {
-    "message": "Rayburst 引擎正在啟動"
+    "message": "OmniDown 引擎正在啟動"
   },
   "error_engine_unavailable": {
-    "message": "Rayburst 引擎無法使用"
+    "message": "OmniDown 引擎無法使用"
   },
   "error_engine_hint": {
-    "message": "請開啟 Rayburst 檢查引擎，然後重新連線。"
+    "message": "請開啟 OmniDown 檢查引擎，然後重新連線。"
   },
   "popup_site_rules": {
     "message": "目前網站"

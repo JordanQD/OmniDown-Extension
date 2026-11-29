@@ -1,19 +1,12 @@
 <script setup lang="ts">
+import WinNumberInput from './WinNumberInput.vue';
+import WinTextInput from './WinTextInput.vue';
+import WinSelect from './WinSelect.vue';
+import MediaRuleActions from './MediaRuleActions.vue';
+import SettingsDialog from './SettingsDialog.vue';
+import { Button as WinButton, ToggleSwitch } from 'winuionweb';
 import { computed, h, ref } from 'vue';
-import {
-  NButton,
-  NDataTable,
-  NForm,
-  NFormItem,
-  NInput,
-  NInputNumber,
-  NModal,
-  NSelect,
-  NSpace,
-  NSwitch,
-  NAlert,
-  type DataTableColumns,
-} from 'naive-ui';
+import { NDataTable, NForm, NFormItem, NSpace, NAlert, type DataTableColumns } from 'naive-ui';
 import { MediaTypeRuleSchema, type MediaTypeRule } from '@/lib/schema';
 import { jsonClone } from '@/shared/json';
 import { useI18n } from '@/shared/i18n/engine';
@@ -81,11 +74,13 @@ const columns = computed<DataTableColumns<MediaTypeRule>>(() => [
     key: 'enabled',
     width: 85,
     render: (row) =>
-      h(NSwitch, {
-        size: 'small',
-        value: row.enabled,
-        'aria-label': `${t('media_settings_capture')}: ${row.value}`,
-        'onUpdate:value': (enabled: boolean) =>
+      h(ToggleSwitch, {
+        class: 'media-rule-switch',
+        IsOn: row.enabled,
+        MinWidth: 0,
+        OnContent: `${t('media_settings_capture')}: ${row.value}`,
+        OffContent: `${t('media_settings_capture')}: ${row.value}`,
+        'onUpdate:IsOn': (enabled: boolean) =>
           emit(
             'update:value',
             props.value.map((item) => (item.value === row.value ? { ...item, enabled } : item)),
@@ -95,51 +90,35 @@ const columns = computed<DataTableColumns<MediaTypeRule>>(() => [
   {
     title: '',
     key: 'actions',
-    width: 140,
+    width: 100,
     render: (row) =>
-      h(
-        NSpace,
-        { size: 4 },
-        {
-          default: () => [
-            h(
-              NButton,
-              { size: 'small', quaternary: true, onClick: () => open(row) },
-              { default: () => t('media_settings_edit') },
-            ),
-            h(
-              NButton,
-              {
-                size: 'small',
-                quaternary: true,
-                onClick: () =>
-                  emit(
-                    'update:value',
-                    props.value.filter((item) => item.value !== row.value),
-                  ),
-              },
-              { default: () => t('media_settings_remove') },
-            ),
-          ],
-        },
-      ),
+      h(MediaRuleActions, {
+        onEdit: () => open(row),
+        onRemove: () =>
+          emit(
+            'update:value',
+            props.value.filter((item) => item.value !== row.value),
+          ),
+      }),
   },
 ]);
 </script>
 <template>
   <div class="media-type-rules">
-    <NSpace justify="space-between">
-      <NInput
+    <div class="media-type-toolbar">
+      <WinTextInput
         v-model:value="query"
-        clearable
+        class="media-type-search"
         :placeholder="t('media_filter')"
-        :aria-label="t('media_filter')"
+        :label="t('media_filter')"
       />
-      <NButton :disabled="value.length >= (mime ? 100 : 200)" @click="open()">{{
-        t('options_add_rule')
-      }}</NButton>
-    </NSpace>
+      <WinButton
+        v-bind="{ Content: t('options_add_rule'), IsEnabled: value.length < (mime ? 100 : 200) }"
+        @click="open()"
+      />
+    </div>
     <NDataTable
+      class="media-rule-table"
       :columns="columns"
       :data="rows"
       :row-key="(row: MediaTypeRule) => row.value"
@@ -147,30 +126,34 @@ const columns = computed<DataTableColumns<MediaTypeRule>>(() => [
       :scroll-x="620"
       size="small"
     />
-    <NModal
+    <SettingsDialog
       :show="Boolean(editor)"
-      preset="card"
       :title="t('media_settings_edit')"
-      style="width: min(560px, calc(100vw - 32px))"
       @update:show="!$event && (editor = undefined)"
     >
       <NForm v-if="editor" label-placement="top" @submit.prevent="save">
+        <button type="submit" hidden />
         <NAlert v-if="error" type="error">{{ t('media_settings_invalid_rule') }}</NAlert>
         <NFormItem :label="mime ? 'MIME' : t('options_file_extension_list_label')"
-          ><NInput v-model:value="editor.value" :placeholder="mime ? 'video/*' : 'mp4'"
+          ><WinTextInput
+            v-model:value="editor.value"
+            :label="mime ? 'MIME' : t('options_file_extension_list_label')"
+            :placeholder="mime ? 'video/*' : 'mp4'"
         /></NFormItem>
         <NFormItem :label="t('resources_type')"
-          ><NSelect
+          ><WinSelect
             v-model:value="editor.kind"
+            :label="t('resources_type')"
             :options="kinds.map((value) => ({ value, label: kindLabel(value) }))"
         /></NFormItem>
         <NFormItem :label="t('resources_size')">
           <NSpace>
-            <NSelect
+            <WinSelect
               v-model:value="editor.size.operator"
+              :label="t('resources_size')"
               style="width: 150px"
               :options="
-                ['any', '>', '>=', '<', '<=', '=', '!=', 'between'].map((value) => ({
+                (['any', '>', '>=', '<', '<=', '=', '!=', 'between'] as const).map((value) => ({
                   value,
                   label:
                     value === 'any'
@@ -182,40 +165,61 @@ const columns = computed<DataTableColumns<MediaTypeRule>>(() => [
               "
             />
             <template v-if="editor.size.operator !== 'any'">
-              <NInputNumber
+              <WinNumberInput
                 v-model:value="editor.size.value"
                 :min="0"
-                :show-button="false"
+                hide-spin
                 style="width: 100px"
-                :aria-label="t('resources_size')"
+                :label="t('resources_size')"
               />
-              <NInputNumber
+              <WinNumberInput
                 v-if="editor.size.operator === 'between'"
                 v-model:value="editor.size.upper"
                 :min="editor.size.value"
-                :show-button="false"
+                hide-spin
                 style="width: 100px"
-                :aria-label="t('media_settings_upper')"
+                :label="t('media_settings_upper')"
               />
-              <NSelect
+              <WinSelect
                 v-model:value="editor.size.unit"
+                :label="t('resources_size')"
                 style="width: 80px"
-                :options="['B', 'KB', 'MB', 'GB'].map((value) => ({ value, label: value }))"
+                :options="
+                  (['B', 'KB', 'MB', 'GB'] as const).map((value) => ({ value, label: value }))
+                "
               />
             </template>
           </NSpace>
         </NFormItem>
         <NSpace justify="end"
-          ><NButton @click="editor = undefined">{{ t('media_cancel') }}</NButton
-          ><NButton type="primary" attr-type="submit">{{ t('options_save') }}</NButton></NSpace
-        >
+          ><WinButton
+            v-bind="{ Content: t('media_cancel') }"
+            @click="editor = undefined" /><WinButton
+            v-bind="{ Content: t('options_save'), Style: 'AccentButtonStyle' }"
+            @click="save"
+        /></NSpace>
       </NForm>
-    </NModal>
+    </SettingsDialog>
   </div>
 </template>
 <style scoped>
+:deep(.media-rule-switch .win-switch-label) {
+  display: none;
+}
+
 .media-type-rules {
   display: grid;
   gap: 16px;
+}
+
+.media-type-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.media-type-search {
+  flex: 0 1 280px;
 }
 </style>

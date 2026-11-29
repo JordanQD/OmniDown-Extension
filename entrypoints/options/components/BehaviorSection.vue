@@ -1,13 +1,12 @@
 <script lang="ts" setup>
 /** Download behavior settings section. */
 import { computed } from 'vue';
-import { NFormItem, NInputNumber, NSelect, NSwitch } from 'naive-ui';
+import SettingField from './SettingField.vue';
+import SettingToggle from './SettingToggle.vue';
+import WinNumberInput from './WinNumberInput.vue';
+import WinSelect from './WinSelect.vue';
 import CollapsePanel from '@/shared/components/CollapsePanel.vue';
-import type {
-  DesktopUnavailableAction,
-  DesktopUnavailableSettings,
-  InterceptionScope,
-} from '@/lib/schema';
+import type { DesktopUnavailableSettings, InterceptionScope } from '@/lib/schema';
 
 defineProps<{
   enabled: boolean;
@@ -36,9 +35,11 @@ import { useI18n } from '@/shared/i18n/engine';
 
 const { t: i18n } = useI18n();
 
-const unavailableActionOptions = computed(() => [
+const unavailableActionOptions = computed<
+  { label: string; value: DesktopUnavailableSettings['action'] }[]
+>(() => [
   {
-    label: i18n('options_desktop_unavailable_launch', 'Launch Rayburst'),
+    label: i18n('options_desktop_unavailable_launch', 'Launch OmniDown'),
     value: 'launch',
   },
   {
@@ -46,92 +47,75 @@ const unavailableActionOptions = computed(() => [
     value: 'browser',
   },
 ]);
+
+const unavailableLabel = computed(() =>
+  i18n('options_desktop_unavailable_label', 'When OmniDown Is Unavailable'),
+);
+const timeoutLabel = computed(() =>
+  i18n('options_desktop_startup_timeout_label', 'Startup Timeout'),
+);
+
+function updateStartupTimeout(value: number | null): void {
+  emit('update:desktopUnavailable', {
+    startupTimeoutSeconds: value === null ? 15 : Math.trunc(value),
+  });
+}
 </script>
 
 <template>
   <div class="settings-section">
     <section class="settings-group">
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
+      <SettingToggle
+        icon="arrow_download"
         :label="i18n('options_enabled_label', 'Enable Download Interception')"
-      >
-        <NSwitch :value="enabled" @update:value="emit('update:enabled', $event)" />
-      </NFormItem>
+        :value="enabled"
+        @update:value="emit('update:enabled', $event)"
+      />
 
       <CollapsePanel :open="enabled">
-        <div class="settings-subpanel">
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+        <div class="settings-subpanel interception-options">
+          <SettingToggle
+            icon="document"
             :label="i18n('options_scope_browser_downloads_label', 'Regular Downloads')"
-          >
-            <NSwitch
-              :value="interceptionScope.browserDownloads"
-              @update:value="emit('update:scope', { browserDownloads: $event })"
-            />
-          </NFormItem>
+            :value="interceptionScope.browserDownloads"
+            @update:value="emit('update:scope', { browserDownloads: $event })"
+          />
 
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+          <SettingToggle
+            icon="link"
             :label="i18n('options_scope_magnet_label', 'Magnet Links')"
-          >
-            <NSwitch
-              :value="interceptionScope.magnet"
-              @update:value="emit('update:scope', { magnet: $event })"
-            />
-          </NFormItem>
+            :value="interceptionScope.magnet"
+            @update:value="emit('update:scope', { magnet: $event })"
+          />
 
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+          <SettingToggle
+            icon="link_multiple"
             :label="i18n('options_scope_ed2k_label', 'ED2K Links')"
-          >
-            <NSwitch
-              :value="interceptionScope.ed2k"
-              @update:value="emit('update:scope', { ed2k: $event })"
-            />
-          </NFormItem>
+            :value="interceptionScope.ed2k"
+            @update:value="emit('update:scope', { ed2k: $event })"
+          />
 
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+          <SettingToggle
+            icon="flash"
             :label="i18n('options_scope_thunder_label', 'Thunder Links')"
-          >
-            <NSwitch
-              :value="interceptionScope.thunder"
-              @update:value="emit('update:scope', { thunder: $event })"
-            />
-          </NFormItem>
+            :value="interceptionScope.thunder"
+            @update:value="emit('update:scope', { thunder: $event })"
+          />
 
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+          <SettingToggle
+            icon="eye_off"
             :label="i18n('options_scope_incognito_label', 'Private Window Downloads')"
-          >
-            <NSwitch
-              :value="interceptionScope.incognito"
-              @update:value="emit('update:scope', { incognito: $event })"
-            />
-          </NFormItem>
-          <p class="settings-hint">
-            {{ i18n('options_scope_incognito_hint') }}
-          </p>
-
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
+            :description="i18n('options_scope_incognito_hint')"
+            :value="interceptionScope.incognito"
+            @update:value="emit('update:scope', { incognito: $event })"
+          />
+          <SettingToggle
+            icon="puzzle_piece"
             :label="i18n('options_scope_other_extensions_label', 'Downloads From Other Extensions')"
-          >
-            <NSwitch
-              :value="interceptionScope.otherExtensions"
-              @update:value="emit('update:scope', { otherExtensions: $event })"
-            />
-          </NFormItem>
-          <p class="settings-hint">
-            {{ i18n('options_scope_other_extensions_hint') }}
-          </p>
+            :description="i18n('options_scope_other_extensions_hint')"
+            :value="interceptionScope.otherExtensions"
+            @update:value="emit('update:scope', { otherExtensions: $event })"
+          />
         </div>
       </CollapsePanel>
     </section>
@@ -141,24 +125,19 @@ const unavailableActionOptions = computed(() => [
         {{ i18n('options_privacy_section_label', 'Privacy') }}
       </h3>
 
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
+      <SettingToggle
+        icon="shield"
         :label="i18n('options_forward_request_headers_label', 'Forward Request Headers')"
-      >
-        <NSwitch
-          :value="forwardRequestHeaders"
-          @update:value="emit('update:forwardRequestHeaders', $event)"
-        />
-      </NFormItem>
+        :value="forwardRequestHeaders"
+        @update:value="emit('update:forwardRequestHeaders', $event)"
+      />
 
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
+      <SettingToggle
+        icon="lock_closed"
         :label="i18n('options_forward_cookies_label', 'Forward Cookies')"
-      >
-        <NSwitch :value="forwardCookies" @update:value="emit('update:forwardCookies', $event)" />
-      </NFormItem>
+        :value="forwardCookies"
+        @update:value="emit('update:forwardCookies', $event)"
+      />
     </section>
 
     <section class="settings-group">
@@ -166,91 +145,69 @@ const unavailableActionOptions = computed(() => [
         {{ i18n('options_download_handling_section_label', 'Download Handling') }}
       </h3>
 
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
+      <SettingToggle
+        icon="cursor_click"
         :label="i18n('options_alt_click_bypass_label', 'Alt-Click Downloads With the Browser')"
-      >
-        <NSwitch :value="altClickBypass" @update:value="emit('update:altClickBypass', $event)" />
-      </NFormItem>
+        :value="altClickBypass"
+        @update:value="emit('update:altClickBypass', $event)"
+      />
 
-      <NFormItem
+      <SettingToggle
+        icon="window"
         v-if="canControlDownloadUi"
-        class="settings-row"
-        :show-feedback="false"
         :label="i18n('options_hide_download_bar_label', 'Hide Browser Download Bar')"
-      >
-        <NSwitch :value="hideDownloadBar" @update:value="emit('update:hideDownloadBar', $event)" />
-      </NFormItem>
+        :value="hideDownloadBar"
+        @update:value="emit('update:hideDownloadBar', $event)"
+      />
 
       <!-- Only Chromium opens an extension popup without a click. -->
-      <NFormItem
+      <SettingToggle
+        icon="open"
         v-if="canControlDownloadUi"
-        class="settings-row"
-        :show-feedback="false"
         :label="i18n('options_show_popup_after_handoff_label', 'Show Downloads After Sending')"
-      >
-        <NSwitch
-          :value="showPopupAfterHandoff"
-          @update:value="emit('update:showPopupAfterHandoff', $event)"
-        />
-      </NFormItem>
+        :value="showPopupAfterHandoff"
+        @update:value="emit('update:showPopupAfterHandoff', $event)"
+      />
 
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
-        :label="i18n('options_desktop_unavailable_label', 'When Rayburst Is Unavailable')"
-      >
-        <NSelect
+      <SettingField icon="desktop" :label="unavailableLabel">
+        <WinSelect
+          :label="unavailableLabel"
           :value="desktopUnavailable.action"
           :options="unavailableActionOptions"
-          style="width: 210px"
-          @update:value="
-            (value: DesktopUnavailableAction) =>
-              emit('update:desktopUnavailable', { action: value })
-          "
+          @update:value="emit('update:desktopUnavailable', { action: $event })"
         />
-      </NFormItem>
+      </SettingField>
 
       <CollapsePanel :open="desktopUnavailable.action === 'launch'">
-        <div class="settings-subpanel">
-          <NFormItem
-            class="settings-row settings-row--nested"
-            :show-feedback="false"
-            :label="i18n('options_desktop_startup_timeout_label', 'Startup Timeout')"
+        <SettingField icon="timer" :label="timeoutLabel">
+          <WinNumberInput
+            :label="timeoutLabel"
+            :value="desktopUnavailable.startupTimeoutSeconds"
+            :min="1"
+            :max="60"
+            style="--settings-control-width: 152px"
+            @update:value="updateStartupTimeout"
           >
-            <NInputNumber
-              :value="desktopUnavailable.startupTimeoutSeconds"
-              :min="1"
-              :max="60"
-              :step="1"
-              style="width: 132px"
-              @update:value="
-                (value: number | null) =>
-                  emit('update:desktopUnavailable', { startupTimeoutSeconds: value ?? 15 })
-              "
-            >
-              <template #suffix>
-                {{ i18n('options_seconds_suffix', 's') }}
-              </template>
-            </NInputNumber>
-          </NFormItem>
-        </div>
+            <template #suffix>{{ i18n('options_seconds_suffix', 's') }}</template>
+          </WinNumberInput>
+        </SettingField>
       </CollapsePanel>
 
       <!-- The popup can start the desktop in either mode. -->
-      <NFormItem
-        class="settings-row"
-        :show-feedback="false"
+      <SettingToggle
+        icon="link"
         :label="
-          i18n('options_desktop_open_link_label', 'Start Rayburst Through a Browser Link (Legacy)')
+          i18n('options_desktop_open_link_label', 'Start OmniDown Through a Browser Link (Legacy)')
         "
-      >
-        <NSwitch
-          :value="desktopUnavailable.openLink"
-          @update:value="(value: boolean) => emit('update:desktopUnavailable', { openLink: value })"
-        />
-      </NFormItem>
+        :value="desktopUnavailable.openLink"
+        @update:value="(value: boolean) => emit('update:desktopUnavailable', { openLink: value })"
+      />
     </section>
   </div>
 </template>
+
+<style scoped>
+.interception-options {
+  padding-inline: 0;
+}
+</style>

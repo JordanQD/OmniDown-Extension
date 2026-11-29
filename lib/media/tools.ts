@@ -1,6 +1,6 @@
 import { respondWith, sendToTab } from '../messaging';
 import { CaptureChunkSchema } from './capture';
-import { createThemeVars, resolveScheme } from '@/shared/theme-colors';
+import { createThemeVars, resolveAccentSeed } from '@/shared/theme-colors';
 import { loadUiPrefs } from '../storage';
 import { I18nEngine } from '@/shared/i18n/engine';
 import { resolveLocaleId } from '@/shared/i18n/dictionaries';
@@ -137,7 +137,7 @@ export function startMediaTools(options: {
     );
     labels.error = i18n.t('media_failed');
     labels.recording = i18n.t('media_live');
-    const seedHex = resolveScheme(prefs.colorScheme).seed;
+    const seedHex = resolveAccentSeed(prefs.colorScheme);
     const session = (await sessions())[String(tabId)];
     await sendToTab(
       tabId,
@@ -723,7 +723,7 @@ export function startMediaTools(options: {
         const item = await candidate(
           command.tabId,
           sources[0]!.frameId,
-          `https://rayburst.invalid/collection/${crypto.randomUUID()}`,
+          `https://omnidown.invalid/collection/${crypto.randomUUID()}`,
           'collection',
           input,
         );

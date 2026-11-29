@@ -1,13 +1,40 @@
 {
+  "options_color_red": {
+    "message": "Kırmızı"
+  },
+  "options_color_green": {
+    "message": "Yeşil"
+  },
+  "options_color_blue": {
+    "message": "Mavi"
+  },
+  "options_color_custom_label": {
+    "message": "Özel renk"
+  },
+  "options_about_upstream": {
+    "message": "Kaynak proje"
+  },
+  "options_section_about": {
+    "message": "Hakkında"
+  },
+  "options_about_description": {
+    "message": "OmniDown için tarayıcı uzantısı."
+  },
+  "options_about_feedback": {
+    "message": "Sorun bildir veya özellik öner"
+  },
+  "options_about_credits": {
+    "message": "Teşekkürler"
+  },
   "options_website": {
     "message": "Web sitesi"
   },
   "ext_name": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Extension display name"
   },
   "ext_description": {
-    "message": "İndirmeleri ve bulunan medyayı Rayburst’e gönderin. Sayfa tarama, önizleme ve yakalama araçları içerir.",
+    "message": "İndirmeleri ve bulunan medyayı OmniDown’e gönderin. Sayfa tarama, önizleme ve yakalama araçları içerir.",
     "description": "Extension description shown in browser and web store"
   },
   "popup_status_connected": {
@@ -31,15 +58,15 @@
     "description": "Button to open the options page"
   },
   "popup_action_launch": {
-    "message": "Rayburst'i başlat",
+    "message": "OmniDown'i başlat",
     "description": "Button to launch the desktop app when disconnected"
   },
   "popup_action_open": {
-    "message": "Rayburst'i aç",
+    "message": "OmniDown'i aç",
     "description": "Button to focus the desktop app when already connected"
   },
   "popup_error_unreachable": {
-    "message": "Rayburst'e bağlanılamıyor",
+    "message": "OmniDown'e bağlanılamıyor",
     "description": "Error message when API is unreachable"
   },
   "options_section_connection": {
@@ -87,11 +114,11 @@
     "description": "Settings section for diagnostic event log"
   },
   "context_menu_download": {
-    "message": "Rayburst ile indir",
-    "description": "Context menu item for downloading a link with Rayburst"
+    "message": "OmniDown ile indir",
+    "description": "Context menu item for downloading a link with OmniDown"
   },
   "options_header_title": {
-    "message": "Rayburst Connect",
+    "message": "OmniDown Connect",
     "description": "Options page header title"
   },
   "options_header_subtitle": {
@@ -103,7 +130,7 @@
     "description": "Button text while testing connection"
   },
   "options_connection_success_prefix": {
-    "message": "Bağlandı · Rayburst",
+    "message": "Bağlandı · OmniDown",
     "description": "Prefix for successful connection status"
   },
   "options_connection_success_motrix": {
@@ -127,7 +154,7 @@
     "description": "Placeholder when diagnostic log is empty"
   },
   "options_footer": {
-    "message": "Rayburst Connect v$version$",
+    "message": "OmniDown Connect v$version$",
     "description": "Footer text with version number",
     "placeholders": {
       "version": {
@@ -158,6 +185,12 @@
   "options_changes_indicator": {
     "message": "Kaydedilmemiş değişiklikler",
     "description": "Indicator text showing there are unsaved modifications"
+  },
+  "options_color_custom": {
+    "message": "Özel"
+  },
+  "options_color_picker": {
+    "message": "Renk seç"
   },
   "options_color_scheme": {
     "message": "Renk şeması",
@@ -220,7 +253,7 @@
     "description": "Popup banner title when API secret is incorrect"
   },
   "popup_error_auth_hint": {
-    "message": "Check that the API secret in Settings matches your Rayburst configuration.",
+    "message": "Check that the API secret in Settings matches your OmniDown configuration.",
     "description": "Popup banner hint for API auth error"
   },
   "popup_error_timeout": {
@@ -238,7 +271,7 @@
     }
   },
   "popup_error_unreachable_hint": {
-    "message": "Make sure Rayburst is running. API port: $1",
+    "message": "Make sure OmniDown is running. API port: $1",
     "description": "Popup banner hint for unreachable error, $1 = port number",
     "placeholders": {
       "1": {
@@ -256,15 +289,15 @@
     "description": "Language option: follow browser language"
   },
   "options_locale_auto_desc": {
-    "message": "Tarayıcı dilini takip et",
+    "message": "Sistem dilini kullan",
     "description": "Description for auto language option"
   },
   "options_desktop_unavailable_label": {
-    "message": "Rayburst kullanılamadığında",
+    "message": "OmniDown kullanılamadığında",
     "description": "Unavailable desktop behavior label"
   },
   "options_desktop_unavailable_launch": {
-    "message": "Rayburst'i Başlat",
+    "message": "OmniDown'i Başlat",
     "description": "Launch desktop option"
   },
   "options_desktop_unavailable_browser": {
@@ -276,7 +309,7 @@
     "description": "Desktop startup timeout label"
   },
   "options_desktop_open_link_label": {
-    "message": "Rayburst’i tarayıcı bağlantısıyla başlat (eski yöntem)",
+    "message": "OmniDown’i tarayıcı bağlantısıyla başlat (eski yöntem)",
     "description": "Setting: start the desktop by opening its link in a tab instead of Native Messaging"
   },
   "options_seconds_suffix": {
@@ -310,7 +343,7 @@
     "message": "http:// veya bağlantı noktası olmadan bir ana makine adı ya da IP adresi girin."
   },
   "options_api_host_remote_hint": {
-    "message": "İndirmeler çerezleri ve oturum bilgileriyle birlikte bu adresteki bilgisayarda bulunan Rayburst’e gider. Yalnızca güvendiğiniz bir ağda kullanın. O bilgisayarda Rayburst’te uzaktan erişime izin verin ve bir API anahtarı belirleyin."
+    "message": "İndirmeler çerezleri ve oturum bilgileriyle birlikte bu adresteki bilgisayarda bulunan OmniDown’e gider. Yalnızca güvendiğiniz bir ağda kullanın. O bilgisayarda OmniDown’te uzaktan erişime izin verin ve bir API anahtarı belirleyin."
   },
   "options_api_port_label": {
     "message": "API Port",
@@ -325,7 +358,7 @@
     "description": "Placeholder text for API secret input"
   },
   "error_api_unreachable": {
-    "message": "Cannot connect to Rayburst",
+    "message": "Cannot connect to OmniDown",
     "description": "Error when the API endpoint is unreachable"
   },
   "error_api_auth": {
@@ -341,7 +374,7 @@
     "description": "Label for the optional browser download bar hiding setting."
   },
   "options_show_popup_after_handoff_label": {
-    "message": "Rayburst’e gönderdikten sonra açılır pencereyi göster"
+    "message": "OmniDown’e gönderdikten sonra açılır pencereyi göster"
   },
   "options_forward_request_headers_label": {
     "message": "İstek başlıklarını ilet",
@@ -356,7 +389,7 @@
     "description": "Toast shown when the optional downloads.ui permission is denied."
   },
   "options_permission_cookies_denied": {
-    "message": "Çerezleri Rayburst’e iletmek için çerez ve site izinleri verin.",
+    "message": "Çerezleri OmniDown’e iletmek için çerez ve site izinleri verin.",
     "description": "Toast shown when cookie forwarding permissions are unavailable."
   },
   "options_scope_browser_downloads_label": {
@@ -380,7 +413,7 @@
     "description": "Label for the private-window download interception toggle."
   },
   "options_scope_incognito_hint": {
-    "message": "Gizli pencerelerdeki indirmeler Rayburst’e geçer ve görev listesinde ve geçmişinde görünür. Tarayıcının da bu uzantıya gizli pencerelerde izin vermesi gerekir.",
+    "message": "Gizli pencerelerdeki indirmeler OmniDown’e geçer ve görev listesinde ve geçmişinde görünür. Tarayıcının da bu uzantıya gizli pencerelerde izin vermesi gerekir.",
     "description": "Hint under the private-window download interception toggle."
   },
   "options_scope_other_extensions_label": {
@@ -388,7 +421,7 @@
     "description": "Label for the toggle that takes over downloads other extensions start."
   },
   "options_scope_other_extensions_hint": {
-    "message": "Örneğin bir bağlantı çözme uzantısının başlattığı indirmeler. Rayburst yalnızca aynı dosyayı aldığını doğruladıktan sonra devralır.",
+    "message": "Örneğin bir bağlantı çözme uzantısının başlattığı indirmeler. OmniDown yalnızca aynı dosyayı aldığını doğruladıktan sonra devralır.",
     "description": "Hint under the other-extension download interception toggle."
   },
   "options_min_size_label": {
@@ -404,8 +437,8 @@
     "description": "Label for the unknown file size behavior selector."
   },
   "options_min_size_unknown_intercept": {
-    "message": "Rayburst’e aktar",
-    "description": "Option label for routing unknown-size downloads to Rayburst."
+    "message": "OmniDown’e aktar",
+    "description": "Option label for routing unknown-size downloads to OmniDown."
   },
   "options_min_size_unknown_skip": {
     "message": "Tarayıcıya aktar",
@@ -423,7 +456,7 @@
     "message": "Tarayıcıda indiriliyor"
   },
   "notification_desktop_unreachable_body": {
-    "message": "Rayburst zamanında yanıt vermedi; bu indirmeyi tarayıcı sürdürüyor."
+    "message": "OmniDown zamanında yanıt vermedi; bu indirmeyi tarayıcı sürdürüyor."
   },
   "notification_duplicate_guard_title": {
     "message": "Görev gönderildi",
@@ -434,7 +467,7 @@
     "description": "Notification body shown when a duplicate download is blocked."
   },
   "notification_desktop_link_body": {
-    "message": "Rayburst’i tarayıcı bağlantısıyla başlatmayı açmak için tıklayın.",
+    "message": "OmniDown’i tarayıcı bağlantısıyla başlatmayı açmak için tıklayın.",
     "description": "Notification body after an unattended start failed; clicking opens the settings"
   },
   "options_privacy_section_label": {
@@ -470,8 +503,8 @@
     "description": "Label for the action selector applied when no file extension is detected."
   },
   "options_file_extension_action_intercept": {
-    "message": "Rayburst’e gönder",
-    "description": "Option label for routing a matched extension to Rayburst."
+    "message": "OmniDown’e gönder",
+    "description": "Option label for routing a matched extension to OmniDown."
   },
   "options_file_extension_action_skip": {
     "message": "Tarayıcıyı kullan",
@@ -554,7 +587,7 @@
     "description": "Popup status while the desktop app is starting"
   },
   "popup_launching_title": {
-    "message": "Rayburst başlatılıyor",
+    "message": "OmniDown başlatılıyor",
     "description": "Popup launch progress title"
   },
   "popup_launching_hint": {
@@ -562,15 +595,15 @@
     "description": "Popup launch progress description"
   },
   "popup_launch_failed_title": {
-    "message": "Rayburst başlatılamadı",
+    "message": "OmniDown başlatılamadı",
     "description": "Popup launch failure title"
   },
   "popup_launch_failed_hint": {
-    "message": "Rayburst’in yüklü ve API ayarlarının doğru olduğunu kontrol edin.",
+    "message": "OmniDown’in yüklü ve API ayarlarının doğru olduğunu kontrol edin.",
     "description": "Popup launch failure guidance"
   },
   "popup_launch_link_hint": {
-    "message": "Tarayıcı bunun yerine Rayburst’i bir bağlantıyla başlatabilir.",
+    "message": "Tarayıcı bunun yerine OmniDown’i bir bağlantıyla başlatabilir.",
     "description": "Popup launch failure guidance when the desktop could not be started at all"
   },
   "popup_action_retry": {
@@ -780,7 +813,7 @@
     "description": "Media discovery: loading"
   },
   "media_submitted": {
-    "message": "Rayburst içinde indirme oluşturuldu.",
+    "message": "OmniDown içinde indirme oluşturuldu.",
     "description": "Media discovery: submitted"
   },
   "media_cancelled": {
@@ -800,7 +833,7 @@
     "description": "Media discovery: invalid"
   },
   "media_unavailable": {
-    "message": "Bu masaüstü sürümü akışları indiremez. En yeni Rayburst sürümünü yükleyin.",
+    "message": "Bu masaüstü sürümü akışları indiremez. En yeni OmniDown sürümünü yükleyin.",
     "description": "Media discovery: unavailable"
   },
   "media_expired": {
@@ -812,7 +845,7 @@
     "description": "Media discovery: auth"
   },
   "media_connection": {
-    "message": "Rayburst uygulamasını başlatıp bağlantıyı kontrol edin.",
+    "message": "OmniDown uygulamasını başlatıp bağlantıyı kontrol edin.",
     "description": "Media discovery: connection"
   },
   "media_size_unknown": {
@@ -828,7 +861,7 @@
     "description": "Media discovery: includes audio"
   },
   "media_record_hint": {
-    "message": "Sıfır, Rayburst içinde durdurana kadar kaydeder.",
+    "message": "Sıfır, OmniDown içinde durdurana kadar kaydeder.",
     "description": "Media discovery: record hint"
   },
   "media_inspect_hint": {
@@ -855,12 +888,12 @@
     "message": "İnceleme iptal ediliyor…",
     "description": "Media discovery: cancelling"
   },
-  "options_color_scheme_rayburst": {
-    "message": "Rayburst"
+  "options_color_scheme_OmniDown": {
+    "message": "OmniDown"
   },
   "brand_tagline": {
     "message": "Tamamlayıcı tarayıcı uzantısını yeniden tanımlıyoruz",
-    "description": "Localized Rayburst Connect brand slogan"
+    "description": "Localized OmniDown Connect brand slogan"
   },
   "resources_current": {
     "message": "Geçerli sayfa"
@@ -1148,10 +1181,10 @@
     "message": "Masaüstü sürümü desteklenmiyor"
   },
   "connection_upgrade_hint": {
-    "message": "En yeni Rayburst sürümünü yükleyip yeniden bağlanın."
+    "message": "En yeni OmniDown sürümünü yükleyip yeniden bağlanın."
   },
   "connection_legacy_title": {
-    "message": "En yeni Rayburst sürümüne güncelleyin",
+    "message": "En yeni OmniDown sürümüne güncelleyin",
     "description": "Title of the update notice shown while connected to an older desktop"
   },
   "connection_legacy_hint": {
@@ -1168,20 +1201,20 @@
     "message": "Kapat",
     "description": "Accessible label of the button that closes the popup update notice"
   },
-  "connection_get_rayburst": {
-    "message": "Rayburst indir"
+  "connection_get_omnidown": {
+    "message": "OmniDown indir"
   },
   "connection_check_again": {
     "message": "Yeniden denetle"
   },
   "error_engine_starting": {
-    "message": "Rayburst motoru başlatılıyor"
+    "message": "OmniDown motoru başlatılıyor"
   },
   "error_engine_unavailable": {
-    "message": "Rayburst motoru kullanılamıyor"
+    "message": "OmniDown motoru kullanılamıyor"
   },
   "error_engine_hint": {
-    "message": "Motoru kontrol etmek için Rayburst’ü açın, ardından yeniden bağlanın."
+    "message": "Motoru kontrol etmek için OmniDown’ü açın, ardından yeniden bağlanın."
   },
   "popup_site_rules": {
     "message": "Geçerli site"

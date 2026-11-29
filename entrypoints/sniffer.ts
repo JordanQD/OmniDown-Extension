@@ -81,7 +81,7 @@ export default defineUnlistedScript(() => {
       const address =
         source === location.href
           ? new URL(
-              `rayburst-captured-${crypto.randomUUID()}.${kind === 'hls' ? 'm3u8' : 'mpd'}`,
+              `omnidown-captured-${crypto.randomUUID()}.${kind === 'hls' ? 'm3u8' : 'mpd'}`,
               document.baseURI,
             ).href
           : source;
@@ -447,7 +447,7 @@ export default defineUnlistedScript(() => {
       ':host{all:initial;position:fixed;top:16px;right:16px;z-index:2147483647}section{font:14px system-ui;color:var(--color-on-surface);background:var(--color-surface-container);padding:12px;border:1px solid var(--color-outline-variant);border-radius:12px;display:flex;gap:8px;align-items:center}button{font:inherit;padding:8px 12px;background:var(--color-primary);color:var(--color-on-primary);border:0;border-radius:6px;cursor:pointer}';
     const section = document.createElement('section');
     const label = document.createElement('span');
-    label.textContent = `Rayburst · ${labels[mode] ?? mode}`;
+    label.textContent = `OmniDown · ${labels[mode] ?? mode}`;
     const start = document.createElement('button');
     start.textContent = labels.start ?? 'Start';
     const finish = document.createElement('button');
@@ -471,10 +471,10 @@ export default defineUnlistedScript(() => {
         }
         record(stream);
         start.disabled = true;
-        label.textContent = labels.recording ?? 'Rayburst';
+        label.textContent = labels.recording ?? 'OmniDown';
       } catch {
         start.disabled = false;
-        label.textContent = labels.error ?? 'Rayburst';
+        label.textContent = labels.error ?? 'OmniDown';
       }
     };
     if (mode === 'cache') start.hidden = true;

@@ -1,4 +1,5 @@
 import { respondWith } from '@/lib/messaging';
+import { readSystemUiPreferences } from '@/lib/system-ui';
 import { MediaApiError } from '@/lib/api';
 import { browser, type Browser } from 'wxt/browser';
 import { DownloadOrchestrator, type DownloadCandidate } from '@/lib/download/orchestrator';
@@ -56,7 +57,7 @@ import {
 import { createDiagnosticJournal, type DiagnosticInput } from '@/lib/diagnostics';
 import { BrowserBypass, parseBypassMessage } from '@/lib/download/bypass';
 import { I18nEngine } from '@/shared/i18n/engine';
-import { resolveLocaleId } from '@/shared/i18n/dictionaries';
+import { resolveLocaleId, resolvePreferredLocale } from '@/shared/i18n/dictionaries';
 import { FALLBACK_LOCALE } from '@/shared/i18n/locales';
 
 export default defineBackground(() => {
@@ -64,6 +65,7 @@ export default defineBackground(() => {
   let settings: DownloadSettings = structuredClone(DEFAULT_DOWNLOAD_SETTINGS);
   let siteRules: SiteRule[] = [];
   let configLoaded = false;
+  let localePreference = 'auto';
 
   const bgI18n = new I18nEngine(FALLBACK_LOCALE);
   const diagnosticLog = createDiagnosticJournal({
@@ -71,7 +73,7 @@ export default defineBackground(() => {
     save: saveDiagnosticEvents,
     maxEvents: DEFAULT_DIAGNOSTIC_SETTINGS.maxEvents,
     onPersistError: (error) => {
-      console.warn('[Rayburst] Diagnostic persistence failed:', error);
+      console.warn('[OmniDown] Diagnostic persistence failed:', error);
     },
   });
   const requestHeaderContexts = new RequestHeaderContextStore();
@@ -117,7 +119,8 @@ export default defineBackground(() => {
         siteRules = data.siteRules;
         connectionConfig = data.connection;
         desktopClient.updateConfig(connectionConfig);
-        bgI18n.setLocale(effectiveLocale(data.uiPrefs.locale));
+        localePreference = data.uiPrefs.locale;
+        bgI18n.setLocale(effectiveLocale(localePreference));
       } catch (e) {
         logError('config_load_failed', 'Configuration could not be loaded; defaults are active', {
           error: errorMessage(e),
@@ -132,6 +135,19 @@ export default defineBackground(() => {
 
   function effectiveLocale(locale: string): string {
     return locale === 'auto' ? resolveLocaleId(browser.i18n.getUILanguage()) : locale;
+  }
+
+  async function refreshBackgroundLocale(): Promise<void> {
+    if (localePreference === 'auto') {
+      const preferences = await readSystemUiPreferences(() =>
+        desktopClient.readSystemUiPreferences(),
+      );
+      if (localePreference === 'auto') {
+        bgI18n.setLocale(resolvePreferredLocale(preferences?.languages) ?? effectiveLocale('auto'));
+      }
+    } else {
+      bgI18n.setLocale(effectiveLocale(localePreference));
+    }
   }
 
   // ─── Download Bar ─────────────────────────────────────
@@ -163,12 +179,12 @@ export default defineBackground(() => {
    */
   async function activateDesktopApp(unattended: boolean): Promise<(() => void) | void> {
     await ensureConfigLoaded();
-    // A Rayburst on another machine cannot be started from here; it is waited for.
+    // A OmniDown on another machine cannot be started from here; it is waited for.
     if (!isLocalApiHost(connectionConfig.host)) return;
     const protocol = (await loadDesktopMemory()).desktop?.protocol ?? null;
     if (settings.desktopUnavailable.openLink) {
       const link = desktopLink(protocol);
-      logInfo('desktop_link_opened', 'Rayburst was started through its link', { link });
+      logInfo('desktop_link_opened', 'OmniDown was started through its link', { link });
       return openDesktopLink(link);
     }
     try {
@@ -210,7 +226,7 @@ export default defineBackground(() => {
         title: bgI18n.t('notification_desktop_unreachable_title', 'Downloading in the browser'),
         message: bgI18n.t(
           'notification_desktop_unreachable_body',
-          'Rayburst did not respond in time, so the browser kept this download.',
+          'OmniDown did not respond in time, so the browser kept this download.',
         ),
       });
     } catch (error) {
@@ -227,10 +243,10 @@ export default defineBackground(() => {
       await browser.notifications.create(DESKTOP_LINK_NOTIFICATION, {
         type: 'basic',
         iconUrl: NOTIFICATION_ICON,
-        title: bgI18n.t('popup_launch_failed_title', 'Could not start Rayburst'),
+        title: bgI18n.t('popup_launch_failed_title', 'Could not start OmniDown'),
         message: bgI18n.t(
           'notification_desktop_link_body',
-          'Click to let the browser start Rayburst through a link instead.',
+          'Click to let the browser start OmniDown through a link instead.',
         ),
       });
     } catch (error) {
@@ -573,7 +589,7 @@ export default defineBackground(() => {
       () =>
         logWarn(
           'download_handoff_deadline',
-          'The browser named the download before Rayburst answered',
+          'The browser named the download before OmniDown answered',
           {
             downloadId: item.id,
             stage: orchestrator.handoffStage(item.id) ?? 'start',
@@ -592,7 +608,7 @@ export default defineBackground(() => {
   // ─── Context Menu ─────────────────────────────────────
 
   function contextMenuTitle(): string {
-    return bgI18n.t('context_menu_download', 'Download with Rayburst');
+    return bgI18n.t('context_menu_download', 'Download with OmniDown');
   }
 
   function registerContextMenu(): void {
@@ -688,7 +704,7 @@ export default defineBackground(() => {
       const cause = error instanceof DesktopActivationError ? error.cause : undefined;
       const nativeError =
         cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
-      logError('desktop_activation_failed', 'Rayburst could not be activated', {
+      logError('desktop_activation_failed', 'OmniDown could not be activated', {
         source: 'popup',
         reason: code,
         ...(nativeError ? { nativeError } : {}),
@@ -711,7 +727,7 @@ export default defineBackground(() => {
       });
       if (ready) return { ok: true };
 
-      logError('desktop_activation_failed', 'Rayburst did not become ready', {
+      logError('desktop_activation_failed', 'OmniDown did not become ready', {
         source: 'popup',
         reason: 'readiness-timeout',
       });
@@ -738,7 +754,7 @@ export default defineBackground(() => {
         cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
       logError(
         authFailure ? 'api_auth_failed' : 'desktop_activation_failed',
-        authFailure ? 'Rayburst rejected the API credentials' : 'Rayburst could not be started',
+        authFailure ? 'OmniDown rejected the API credentials' : 'OmniDown could not be started',
         { source: 'popup', reason: code, ...(nativeError ? { nativeError } : {}) },
       );
       return { ok: false, error: code };
@@ -759,8 +775,8 @@ export default defineBackground(() => {
       logError(
         authFailure ? 'api_auth_failed' : 'api_unreachable',
         authFailure
-          ? 'Rayburst rejected the API credentials'
-          : 'Rayburst could not complete the requested action',
+          ? 'OmniDown rejected the API credentials'
+          : 'OmniDown could not complete the requested action',
         { source: 'popup', action, error: errorMessage(error) },
       );
       return { ok: false, error: errorMessage(error) };
@@ -813,10 +829,12 @@ export default defineBackground(() => {
     if (changes.siteRules?.newValue) {
       siteRules = parseSiteRules(changes.siteRules.newValue);
     }
-    if (changes.uiPrefs?.newValue) {
-      bgI18n.setLocale(effectiveLocale(parseUiPrefs(changes.uiPrefs.newValue).locale));
-      void browser.contextMenus
-        .update(CONTEXT_MENU_ID, { title: contextMenuTitle() })
+    if (changes.uiPrefs) {
+      localePreference = parseUiPrefs(changes.uiPrefs.newValue).locale;
+    }
+    if (changes.uiPrefs || changes.connection) {
+      void refreshBackgroundLocale()
+        .then(() => browser.contextMenus.update(CONTEXT_MENU_ID, { title: contextMenuTitle() }))
         .catch((error) => {
           logWarn('context_menu_failed', 'Context menu title could not be updated', {
             error: errorMessage(error),
@@ -857,6 +875,7 @@ export default defineBackground(() => {
 
   void ensureConfigLoaded().then(async () => {
     await diagnosticLog.initialize();
+    await refreshBackgroundLocale();
     registerContextMenu();
     applyDownloadBarPreferenceSafely();
     // Version 2 journaled handoffs, credentials included; nothing reads them now.

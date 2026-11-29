@@ -1,0 +1,35 @@
+/* Match the Gallery's per-edge elevation borders in the published 0.1.0 controls. */
+@media (forced-colors: none) {
+  html.theme-light .win-btn.DefaultButtonStyle {
+    --settings-button-edge: var(--ctrl-border);
+    --settings-button-bottom-edge: var(--ctrl-border-accent);
+  }
+
+  html.theme-light .win-btn.AccentButtonStyle {
+    --settings-button-edge: var(--accent-border);
+    --settings-button-bottom-edge: var(--accent-border-accent);
+  }
+
+  html.theme-light
+    .win-btn:is(.DefaultButtonStyle, .AccentButtonStyle):not(
+      :active,
+      .is-pressed,
+      :disabled
+    )::after {
+    box-sizing: border-box;
+    padding: 0;
+    background: transparent;
+    border: var(--ButtonPresenterBorderThickness, 1px) solid var(--settings-button-edge);
+    border-bottom-color: var(--settings-button-bottom-edge);
+    mask: none;
+  }
+
+  /* Use the library's light Acrylic fallback on the teleported menu surface. */
+  html.theme-light .win-combo-flyout.theme-light {
+    background-color: var(--acrylic-opaque-fallback, #f9f9f9) !important;
+  }
+
+  html.theme-light .win-combo-flyout.theme-light > .win-acrylic-visual {
+    display: none;
+  }
+}

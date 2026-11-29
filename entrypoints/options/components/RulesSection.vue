@@ -1,7 +1,12 @@
 <script lang="ts" setup>
+import WinNumberInput from './WinNumberInput.vue';
+import WinSelect from './WinSelect.vue';
+import SettingField from './SettingField.vue';
+import SettingToggle from './SettingToggle.vue';
+
 /** Download rule settings section. */
 import { computed } from 'vue';
-import { NDynamicTags, NFormItem, NInputNumber, NSelect, NSwitch } from 'naive-ui';
+import WinTagsInput from './WinTagsInput.vue';
 import CollapsePanel from '@/shared/components/CollapsePanel.vue';
 import type {
   DuplicateDownloadGuardSettings,
@@ -33,23 +38,23 @@ const { t: i18n } = useI18n();
 
 const unknownSizeOptions = computed(() => [
   {
-    label: i18n('options_min_size_unknown_intercept', 'Send to Rayburst'),
-    value: 'intercept',
+    label: i18n('options_min_size_unknown_intercept', 'Send to OmniDown'),
+    value: 'intercept' as const,
   },
   {
     label: i18n('options_min_size_unknown_skip', 'Use browser'),
-    value: 'skip',
+    value: 'skip' as const,
   },
 ]);
 
 const extensionActionOptions = computed(() => [
   {
-    label: i18n('options_file_extension_action_intercept', 'Send to Rayburst'),
-    value: 'intercept',
+    label: i18n('options_file_extension_action_intercept', 'Send to OmniDown'),
+    value: 'intercept' as const,
   },
   {
     label: i18n('options_file_extension_action_skip', 'Use browser'),
-    value: 'skip',
+    value: 'skip' as const,
   },
 ]);
 </script>
@@ -58,28 +63,24 @@ const extensionActionOptions = computed(() => [
   <div class="settings-section">
     <section class="settings-group">
       <div class="rule-block">
-        <NFormItem
-          class="settings-row"
-          :show-feedback="false"
+        <SettingToggle
+          icon="document_copy"
           :label="i18n('options_duplicate_guard_label', 'Duplicate Download Guard')"
-        >
-          <NSwitch
-            :value="duplicateGuard.enabled"
-            @update:value="emit('update:duplicateGuard', { enabled: $event })"
-          />
-        </NFormItem>
+          :value="duplicateGuard.enabled"
+          @update:value="emit('update:duplicateGuard', { enabled: $event })"
+        />
 
         <CollapsePanel :open="duplicateGuard.enabled">
-          <div class="settings-subpanel">
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+          <div class="settings-subpanel rule-fields">
+            <SettingField
+              icon="timer"
               :label="i18n('options_duplicate_guard_window_label', 'Guard Window')"
             >
-              <NInputNumber
+              <WinNumberInput
                 :value="duplicateGuard.windowSeconds"
                 :min="1"
                 :max="300"
+                :precision="0"
                 :step="1"
                 style="width: 132px"
                 @update:value="
@@ -87,36 +88,30 @@ const extensionActionOptions = computed(() => [
                 "
               >
                 <template #suffix>{{ i18n('options_seconds_suffix', 's') }}</template>
-              </NInputNumber>
-            </NFormItem>
+              </WinNumberInput>
+            </SettingField>
           </div>
         </CollapsePanel>
       </div>
 
       <div class="rule-block">
-        <NFormItem
-          class="settings-row"
-          :show-feedback="false"
+        <SettingToggle
+          icon="filter"
           :label="i18n('options_file_extension_rule_label', 'File Extension Rule')"
-        >
-          <NSwitch
-            :value="fileExtensionRule.enabled"
-            @update:value="emit('update:fileExtensionRule', { enabled: $event })"
-          />
-        </NFormItem>
+          :value="fileExtensionRule.enabled"
+          @update:value="emit('update:fileExtensionRule', { enabled: $event })"
+        />
 
         <CollapsePanel :open="fileExtensionRule.enabled">
-          <div class="settings-subpanel">
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+          <div class="settings-subpanel rule-fields">
+            <SettingField
+              icon="document_multiple"
               :label="i18n('options_file_extension_list_label', 'Extensions')"
             >
-              <NDynamicTags
+              <WinTagsInput
                 :value="fileExtensionRule.extensions"
-                :input-props="{
-                  placeholder: i18n('options_file_extension_list_placeholder', 'Add extension'),
-                }"
+                :label="i18n('options_file_extension_list_label', 'Extensions')"
+                :placeholder="i18n('options_file_extension_list_placeholder', 'Add extension')"
                 style="max-width: 420px"
                 @update:value="
                   (value: string[]) =>
@@ -125,14 +120,13 @@ const extensionActionOptions = computed(() => [
                     })
                 "
               />
-            </NFormItem>
+            </SettingField>
 
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+            <SettingField
+              icon="document_search"
               :label="i18n('options_file_extension_listed_action_label', 'Listed extensions')"
             >
-              <NSelect
+              <WinSelect
                 :value="fileExtensionRule.listedAction"
                 :options="extensionActionOptions"
                 style="width: 210px"
@@ -141,14 +135,13 @@ const extensionActionOptions = computed(() => [
                     emit('update:fileExtensionRule', { listedAction: value })
                 "
               />
-            </NFormItem>
+            </SettingField>
 
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+            <SettingField
+              icon="document_bullet_list"
               :label="i18n('options_file_extension_unknown_action_label', 'Unknown extension')"
             >
-              <NSelect
+              <WinSelect
                 :value="fileExtensionRule.unknownAction"
                 :options="extensionActionOptions"
                 style="width: 210px"
@@ -157,31 +150,26 @@ const extensionActionOptions = computed(() => [
                     emit('update:fileExtensionRule', { unknownAction: value })
                 "
               />
-            </NFormItem>
+            </SettingField>
           </div>
         </CollapsePanel>
       </div>
 
       <div class="rule-block">
-        <NFormItem
-          class="settings-row"
-          :show-feedback="false"
+        <SettingToggle
+          icon="filter"
           :label="i18n('options_min_size_label', 'Small File Filter')"
-        >
-          <NSwitch
-            :value="minimumFileSize.enabled"
-            @update:value="emit('update:minimumFileSize', { enabled: $event })"
-          />
-        </NFormItem>
+          :value="minimumFileSize.enabled"
+          @update:value="emit('update:minimumFileSize', { enabled: $event })"
+        />
 
         <CollapsePanel :open="minimumFileSize.enabled">
-          <div class="settings-subpanel">
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+          <div class="settings-subpanel rule-fields">
+            <SettingField
+              icon="arrow_sort"
               :label="i18n('options_min_size_value_label', 'File smaller than')"
             >
-              <NInputNumber
+              <WinNumberInput
                 :value="minimumFileSize.sizeMb"
                 :min="0"
                 :step="1"
@@ -191,15 +179,14 @@ const extensionActionOptions = computed(() => [
                 "
               >
                 <template #suffix>MB</template>
-              </NInputNumber>
-            </NFormItem>
+              </WinNumberInput>
+            </SettingField>
 
-            <NFormItem
-              class="settings-row settings-row--nested"
-              :show-feedback="false"
+            <SettingField
+              icon="document_search"
               :label="i18n('options_min_size_unknown_label', 'When size is unknown')"
             >
-              <NSelect
+              <WinSelect
                 :value="minimumFileSize.unknownSizeAction"
                 :options="unknownSizeOptions"
                 style="width: 210px"
@@ -208,7 +195,7 @@ const extensionActionOptions = computed(() => [
                     emit('update:minimumFileSize', { unknownSizeAction: value })
                 "
               />
-            </NFormItem>
+            </SettingField>
           </div>
         </CollapsePanel>
       </div>
@@ -228,7 +215,7 @@ const extensionActionOptions = computed(() => [
 </template>
 
 <style scoped>
-.rule-block + .rule-block {
-  margin-top: 12px;
+.rule-fields {
+  padding-inline: 0;
 }
 </style>

@@ -1,12 +1,30 @@
 import { describe, expect, it } from 'vitest';
+import { ref } from 'vue';
 import { I18nEngine, createI18n } from '@/shared/i18n/engine';
 
 describe('I18nEngine', () => {
+  it('follows Windows languages in order and preserves explicit choices', () => {
+    const languages = ref(['sw-KE', 'zh-Hant-HK']);
+    const ctx = createI18n('auto', {
+      localeApi: { getUILanguage: () => 'ja-JP' },
+      systemLanguages: () => languages.value,
+    });
+
+    expect(ctx.effectiveLocale.value).toBe('zh_TW');
+    languages.value = ['de-DE'];
+    expect(ctx.effectiveLocale.value).toBe('de');
+    ctx.setLocale('fr');
+    languages.value = ['sw-KE'];
+    expect(ctx.effectiveLocale.value).toBe('fr');
+    ctx.setLocale('auto');
+    expect(ctx.effectiveLocale.value).toBe('ja');
+  });
+
   it('translates with locale and English fallback dictionaries', () => {
     const engine = new I18nEngine('zh_CN');
 
     expect(engine.t('popup_status_connected')).toBe('已连接');
-    expect(engine.t('ext_name')).toBe('Rayburst Connect');
+    expect(engine.t('ext_name')).toBe('OmniDown Connect');
   });
 
   it('uses fallback string before returning the raw missing key', () => {

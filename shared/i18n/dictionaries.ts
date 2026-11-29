@@ -67,13 +67,27 @@ const REGION_OVERRIDES: Record<string, string> = {
  *   resolveLocaleId('pt')    → 'pt_BR'
  *   resolveLocaleId('sw')    → 'en'
  */
-export function resolveLocaleId(raw: string): string {
+function matchLocaleId(raw: string): string | undefined {
   const normalized = raw.replace(/-/g, '_');
   if (DICTIONARIES[normalized]) return normalized;
   if (REGION_OVERRIDES[normalized]) return REGION_OVERRIDES[normalized]!;
 
-  const base = raw.split(/[-_]/)[0]!.toLowerCase();
-  if (!base) return FALLBACK_LOCALE;
-  const match = Object.keys(DICTIONARIES).find((k) => k.toLowerCase().startsWith(base));
-  return match ?? FALLBACK_LOCALE;
+  const [base, script] = normalized.toLowerCase().split('_');
+  if (base === 'zh' && script === 'hant') return 'zh_TW';
+  if (!base) return undefined;
+  return Object.keys(DICTIONARIES).find((id) => id.toLowerCase().split('_')[0] === base);
+}
+
+export function resolveLocaleId(raw: string): string {
+  return matchLocaleId(raw) ?? FALLBACK_LOCALE;
+}
+
+export function resolvePreferredLocale(
+  languages: readonly string[] | undefined,
+): string | undefined {
+  for (const language of languages ?? []) {
+    const match = matchLocaleId(language);
+    if (match) return match;
+  }
+  return undefined;
 }

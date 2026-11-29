@@ -15,7 +15,7 @@ mkdirSync(chromiumProfile, { recursive: true });
 export default defineConfig({
   modules: ['@wxt-dev/module-vue', '@wxt-dev/auto-icons'],
   autoIcons: {
-    baseIconPath: 'public/icon/icon.svg',
+    baseIconPath: 'assets/icons/omnidown.png',
     sizes: [16, 32, 48, 96, 128],
     developmentIndicator: false,
   },

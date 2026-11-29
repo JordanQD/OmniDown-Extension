@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, provide } from 'vue';
+import { onMounted, onUnmounted, provide, watchEffect } from 'vue';
 import { browser } from 'wxt/browser';
 import { NConfigProvider } from 'naive-ui';
 import { createI18n, I18N_KEY, useNaiveLocale } from '@/shared/i18n/engine';
 import { useAppTheme } from '@/shared/theme';
+import { systemUiPreferences } from '@/shared/system-ui';
 import { parseUiPrefs, type UiPrefs } from '@/lib/schema';
 import MediaPanel from '../popup/components/MediaPanel.vue';
 
 const props = defineProps<{ prefs: UiPrefs }>();
-const i18n = createI18n(props.prefs.locale, { localeApi: browser.i18n });
+const i18n = createI18n(props.prefs.locale, {
+  localeApi: browser.i18n,
+  systemLanguages: () => systemUiPreferences.value?.languages,
+});
 provide(I18N_KEY, i18n);
 const { naiveLocale, naiveDateLocale } = useNaiveLocale(i18n.effectiveLocale);
 const theme = useAppTheme();
@@ -18,9 +22,12 @@ function configure(value: unknown) {
   i18n.setLocale(prefs.locale);
   theme.setMode(prefs.theme);
   theme.setColorScheme(prefs.colorScheme);
+}
+
+watchEffect(() => {
   document.documentElement.lang = i18n.effectiveLocale.value.replace('_', '-');
   document.documentElement.dir = ['ar', 'fa'].includes(i18n.effectiveLocale.value) ? 'rtl' : 'ltr';
-}
+});
 const changed: Parameters<typeof browser.storage.local.onChanged.addListener>[0] = (changes) => {
   if (changes.uiPrefs) configure(changes.uiPrefs.newValue);
 };

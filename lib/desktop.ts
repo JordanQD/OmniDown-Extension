@@ -51,7 +51,7 @@ export class DesktopActivationError extends Error {
     public readonly code: ActivationErrorCode,
     public readonly cause?: unknown,
   ) {
-    super(`Rayburst activation failed: ${code}`);
+    super(`OmniDown activation failed: ${code}`);
     this.name = 'DesktopActivationError';
   }
 }

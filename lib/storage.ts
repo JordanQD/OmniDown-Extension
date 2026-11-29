@@ -65,6 +65,10 @@ export async function loadUiPrefs(): Promise<UiPrefs> {
   return parseUiPrefs(await storage.getItem(local('uiPrefs')));
 }
 
+export async function loadConnectionConfig(): Promise<ConnectionConfig> {
+  return parseConnectionConfig(await storage.getItem(local('connection')));
+}
+
 export async function loadDesktopMemory(): Promise<DesktopMemory> {
   return parseDesktopMemory(await storage.getItem(local(DESKTOP_STORAGE_KEY)));
 }

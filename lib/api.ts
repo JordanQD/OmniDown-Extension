@@ -1,5 +1,5 @@
 /**
- * HTTP client for the Rayburst desktop app's embedded REST API
+ * HTTP client for the OmniDown desktop app's embedded REST API
  * (Axum server at `{host}:{port}`, this computer by default), plus the extension's single error
  * taxonomy and desktop compatibility checks.
  *
@@ -19,7 +19,7 @@ import ky, {
 import { z } from '@/lib/validation';
 import { browser } from 'wxt/browser';
 import type { ConnectionConfig, DesktopIdentity, DesktopProduct, DesktopProtocol } from './schema';
-import { DEFAULT_API_HOST } from './schema';
+import { DEFAULT_API_HOST, isLocalApiHost } from './schema';
 import {
   AddDownloadResponseSchema,
   type AddDownloadRequest,
@@ -70,7 +70,7 @@ class ApiError extends Error {
 
 export class ApiUnreachableError extends ApiError {
   constructor(cause?: unknown) {
-    super('Cannot connect to Rayburst API', cause);
+    super('Cannot connect to OmniDown API', cause);
     this.name = 'ApiUnreachableError';
   }
 }
@@ -87,7 +87,7 @@ export class ApiCompatibilityError extends ApiError {
     public readonly version: string | null = null,
     cause?: unknown,
   ) {
-    super('Install the latest Rayburst to connect', cause);
+    super('Install the latest OmniDown to connect', cause);
     this.name = 'ApiCompatibilityError';
   }
 }
@@ -102,7 +102,7 @@ export class ApiTimeoutError extends ApiError {
 export class ApiEngineError extends ApiError {
   constructor(public readonly code: 'engine_starting' | 'engine_unavailable') {
     super(
-      code === 'engine_starting' ? 'Rayburst engine is starting' : 'Rayburst engine is unavailable',
+      code === 'engine_starting' ? 'OmniDown engine is starting' : 'OmniDown engine is unavailable',
     );
     this.name = code === 'engine_starting' ? 'ApiEngineStartingError' : 'ApiEngineUnavailableError';
   }
@@ -129,10 +129,17 @@ const DownloadCapabilitiesSchema = z.object({
   protocolVersion: z.union([z.literal(2), z.literal(3)]),
 });
 
-/** Rayburst 4.0+: the engine phase is the supervisor's, read without the engine. */
+/** OmniDown 4.0+: the engine phase is the supervisor's, read without the engine. */
 const VersionResponseSchema = z.object({
   app: z.string(),
   engine: z.string().optional(),
+});
+
+export const SystemUiPreferencesSchema = z.object({
+  product: z.literal('omnidown'),
+  theme: z.enum(['light', 'dark']),
+  accent: z.string().regex(/^#[\da-f]{6}$/i),
+  languages: z.array(z.string().min(1)),
 });
 
 const StatResponseSchema = z.object({
@@ -166,6 +173,7 @@ export type PingResponse = Omit<DesktopIdentity, 'protocol'>;
 export type StatResponse = z.output<typeof StatResponseSchema>;
 export type DesktopTask = z.output<typeof DesktopTaskSchema>;
 export type TasksResponse = z.output<typeof TasksResponseSchema>;
+export type SystemUiPreferences = z.output<typeof SystemUiPreferencesSchema>;
 type ActionResponse = z.output<typeof ActionResponseSchema>;
 
 // ─── Client ─────────────────────────────────────────────
@@ -208,6 +216,16 @@ export class DesktopApiClient {
       'X-OmniDown-Client': 'omnidown-connect',
       ...(this.config.secret ? { Authorization: `Bearer ${this.config.secret}` } : {}),
     };
+  }
+
+  async readSystemUiPreferences(): Promise<SystemUiPreferences | null> {
+    if (!isLocalApiHost(this.config.host)) return null;
+    return this.request(
+      'ui-preferences',
+      SystemUiPreferencesSchema,
+      { headers: this.authHeaders(), timeout: API_CONNECTIVITY_TIMEOUT_MS, retry: 0 },
+      'Read Windows UI preferences',
+    ).catch(() => null);
   }
 
   private async request<T>(

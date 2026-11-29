@@ -98,9 +98,18 @@ describe('persisted schema repair', () => {
     expect(parseUiPrefs(null)).toEqual(DEFAULT_UI_PREFS);
     expect(parseUiPrefs({ theme: 'dark', colorScheme: 1, locale: 'zh_CN' })).toEqual({
       theme: 'dark',
-      colorScheme: 'rayburst',
+      colorScheme: 'system',
       locale: 'zh_CN',
     });
+    expect(parseUiPrefs({ colorScheme: 'rayburst' }).colorScheme).toBe('#744DA9');
+    expect(parseUiPrefs({ colorScheme: '#ffb900' }).colorScheme).toBe('#FFB900');
+    expect(parseUiPrefs({ colorScheme: '#123abc', customAccent: '#123abc' })).toMatchObject({
+      colorScheme: '#123ABC',
+      customAccent: '#123ABC',
+    });
+    expect(parseUiPrefs({ colorScheme: 'system', customAccent: '#123ABC' }).customAccent).toBe(
+      '#123ABC',
+    );
   });
 
   it('repairs the diagnostic event limit', () => {

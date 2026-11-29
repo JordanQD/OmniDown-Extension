@@ -9,7 +9,7 @@
  *   download is never lost.
  *
  * Explicit flow (context menu, protocol links):
- *   submit over HTTP → activate Rayburst → retry over HTTP.
+ *   submit over HTTP → activate OmniDown → retry over HTTP.
  */
 import { withDeadline } from '@/lib/deadline';
 import type { DownloadSettings, SiteRule } from '@/lib/schema';
@@ -62,9 +62,9 @@ export interface OrchestratorDeps {
    */
   activateDesktop: (timeoutMs: number) => Promise<boolean>;
   onDuplicateBlocked: () => void;
-  /** Rayburst added an intercepted download without asking. */
+  /** OmniDown added an intercepted download without asking. */
   onAdded?: () => void;
-  /** Rayburst could not be reached in time, so the browser kept the download. */
+  /** OmniDown could not be reached in time, so the browser kept the download. */
   onDesktopUnreachable?: () => void;
   /** This extension's ID; its own browser fallback downloads are never taken over. */
   extensionId?: string;
@@ -374,8 +374,8 @@ export class DownloadOrchestrator {
       this.log(
         delivery.reason === 'api-auth-failed' ? 'api_auth_failed' : 'download_delivery_failed',
         delivery.reason === 'api-auth-failed'
-          ? 'Rayburst rejected the API credentials'
-          : 'Download could not be delivered to Rayburst',
+          ? 'OmniDown rejected the API credentials'
+          : 'Download could not be delivered to OmniDown',
         {
           url,
           source: options.source,
@@ -472,7 +472,7 @@ export class DownloadOrchestrator {
   }
 
   /**
-   * Try the HTTP API, then activate Rayburst and retry over HTTP.
+   * Try the HTTP API, then activate OmniDown and retry over HTTP.
    */
   private async sendToDesktop(job: DownloadJob, options: SendOptions): Promise<DeliveryResult> {
     try {
@@ -546,7 +546,7 @@ export class DownloadOrchestrator {
     if (response.action === 'fallback')
       return { ok: false, reason: 'desktop-fallback', error: response.reason };
 
-    this.log('download_delegated', 'Download sent to Rayburst', {
+    this.log('download_delegated', 'Download sent to OmniDown', {
       url: job.url,
       source: job.source,
       filenameSource: job.filenameSource,

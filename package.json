@@ -32,6 +32,8 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "@fluentui/tokens": "1.0.0-alpha.25",
+    "@fluentui/web-components": "3.2.5",
     "@material/material-color-utilities": "^0.4.0",
     "@vicons/ionicons5": "^0.13.0",
     "content-disposition": "^1.1.0",
@@ -43,6 +45,7 @@
     "sanitize-filename": "^1.6.4",
     "shaka-player": "4.16.49",
     "vue": "^3.5.29",
+    "winuionweb": "0.1.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {

@@ -17,7 +17,7 @@ type TaskEvent = 'pause' | 'resume' | 'reveal';
 
 const props = defineProps<{
   tasks: DesktopTask[];
-  /** Rayburst runs on another machine, whose folders cannot be shown here. */
+  /** OmniDown runs on another machine, whose folders cannot be shown here. */
   remote?: boolean;
 }>();
 const emit = defineEmits<{ pause: [gid: string]; resume: [gid: string]; reveal: [gid: string] }>();

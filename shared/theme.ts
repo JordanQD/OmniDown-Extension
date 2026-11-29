@@ -18,9 +18,10 @@ import {
 } from '@material/material-color-utilities';
 import { darkTheme, type GlobalThemeOverrides } from 'naive-ui';
 import { parseUiPrefs, type ThemePreference, type UiPrefs } from '@/lib/schema';
+import { systemUiPreferences, watchSystemUiPreferences } from './system-ui';
 
-import { createThemeVars, resolveScheme, semanticRoles, SURFACE_TONES } from './theme-colors';
-export { COLOR_SCHEMES, createThemeVars } from './theme-colors';
+import { createThemeVars, resolveAccentSeed, semanticRoles, SURFACE_TONES } from './theme-colors';
+export { createThemeVars } from './theme-colors';
 
 /** Resolve a theme preference to the effective light/dark class. */
 function resolveThemeClass(preference: ThemePreference, systemIsDark: boolean): 'light' | 'dark' {
@@ -30,11 +31,10 @@ function resolveThemeClass(preference: ThemePreference, systemIsDark: boolean): 
 }
 
 /** Apply the theme to the document: class on <html> + CSS variables. */
-function applyThemeToDocument(prefs: UiPrefs, systemIsDark: boolean): void {
-  const themeClass = resolveThemeClass(prefs.theme, systemIsDark);
-  document.documentElement.className = themeClass;
+function applyThemeToDocument(themeClass: 'light' | 'dark', seedHex: string): void {
+  document.documentElement.className = `${themeClass} theme-${themeClass}`;
   const vars = createThemeVars({
-    seedHex: resolveScheme(prefs.colorScheme).seed,
+    seedHex,
     isDark: themeClass === 'dark',
   });
   for (const [key, value] of Object.entries(vars)) {
@@ -54,7 +54,10 @@ export async function bootstrapStoredTheme(storage: {
   getItem: (key: 'local:uiPrefs') => Promise<unknown>;
 }): Promise<UiPrefs> {
   const prefs = parseUiPrefs(await storage.getItem('local:uiPrefs').catch(() => null));
-  applyThemeToDocument(prefs, window.matchMedia('(prefers-color-scheme: dark)').matches);
+  applyThemeToDocument(
+    resolveThemeClass(prefs.theme, window.matchMedia('(prefers-color-scheme: dark)').matches),
+    resolveAccentSeed(prefs.colorScheme),
+  );
   bootstrappedPrefs = prefs;
   return prefs;
 }
@@ -211,7 +214,7 @@ export function buildThemeOverrides(seedHex: string, isDark: boolean): GlobalThe
 export function useAppTheme() {
   const bootstrapped = bootstrappedPrefs;
   const mode = ref<ThemePreference>(bootstrapped?.theme ?? 'system');
-  const colorSchemeId = ref<UiPrefs['colorScheme']>(bootstrapped?.colorScheme ?? 'rayburst');
+  const colorSchemeId = ref<UiPrefs['colorScheme']>(bootstrapped?.colorScheme ?? 'system');
 
   const mql = window.matchMedia('(prefers-color-scheme: dark)');
   const systemDark = ref(mql.matches);
@@ -221,20 +224,30 @@ export function useAppTheme() {
   mql.addEventListener('change', onMediaChange);
   onScopeDispose(() => mql.removeEventListener('change', onMediaChange));
 
-  const isDark = computed(() => resolveThemeClass(mode.value, systemDark.value) === 'dark');
-  const seedHex = computed(() => resolveScheme(colorSchemeId.value).seed);
+  watchSystemUiPreferences();
+
+  const themeClass = computed(() =>
+    resolveThemeClass(
+      mode.value,
+      systemUiPreferences.value ? systemUiPreferences.value.theme === 'dark' : systemDark.value,
+    ),
+  );
+  const isDark = computed(() => themeClass.value === 'dark');
+  const seedHex = computed(() =>
+    colorSchemeId.value === 'system' && systemUiPreferences.value
+      ? systemUiPreferences.value.accent
+      : resolveAccentSeed(colorSchemeId.value),
+  );
 
   watchEffect(() => {
-    applyThemeToDocument(
-      { theme: mode.value, colorScheme: colorSchemeId.value, locale: 'auto' },
-      systemDark.value,
-    );
+    applyThemeToDocument(themeClass.value, seedHex.value);
   });
 
   const naiveTheme = computed(() => (isDark.value ? darkTheme : null));
   const themeOverrides = computed(() => buildThemeOverrides(seedHex.value, isDark.value));
 
   return {
+    isDark,
     naiveTheme,
     themeOverrides,
     setMode: (value: ThemePreference) => {

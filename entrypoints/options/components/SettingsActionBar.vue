@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 /** Sticky save/discard action bar for the Options page. */
-import { NButton, NIcon } from 'naive-ui';
-import { SaveOutline, ArrowUndoOutline } from '@vicons/ionicons5';
+import { Button as WinButton } from 'winuionweb';
 
 defineProps<{ isDirty: boolean }>();
 defineEmits<{ save: []; discard: [] }>();
@@ -12,7 +11,11 @@ const { t: i18n } = useI18n();
 </script>
 
 <template>
-  <div class="action-bar-wrapper" :class="{ 'action-bar-wrapper--open': isDirty }">
+  <div
+    class="action-bar-wrapper"
+    :class="{ 'action-bar-wrapper--open': isDirty }"
+    :inert="!isDirty"
+  >
     <div class="action-bar-inner">
       <div class="action-bar">
         <div class="action-bar__indicator">
@@ -23,18 +26,14 @@ const { t: i18n } = useI18n();
         </div>
 
         <div class="action-bar__buttons">
-          <NButton class="save-btn" type="primary" @click="$emit('save')">
-            <template #icon>
-              <NIcon :size="16"><SaveOutline /></NIcon>
-            </template>
-            {{ i18n('options_save', 'Save') }}
-          </NButton>
-          <NButton class="discard-btn" @click="$emit('discard')">
-            <template #icon>
-              <NIcon :size="14"><ArrowUndoOutline /></NIcon>
-            </template>
-            {{ i18n('options_discard', 'Discard') }}
-          </NButton>
+          <WinButton
+            v-bind="{ Style: 'AccentButtonStyle', Content: i18n('options_save', 'Save') }"
+            @click="$emit('save')"
+          />
+          <WinButton
+            v-bind="{ Content: i18n('options_discard', 'Discard') }"
+            @click="$emit('discard')"
+          />
         </div>
       </div>
     </div>
@@ -117,75 +116,13 @@ const { t: i18n } = useI18n();
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
- * ── Save Button — success fill ──────────────────────────────────
- * ═══════════════════════════════════════════════════════════════════ */
-.save-btn {
-  background-color: var(--color-success) !important;
-  color: var(--color-on-success) !important;
-  transition:
-    background-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
+@media (prefers-reduced-motion: reduce) {
+  .action-bar-wrapper {
+    transition: none;
+  }
 
-.save-btn:hover {
-  filter: brightness(1.1);
-  box-shadow: var(--shadow-elevated);
-}
-
-.save-btn :deep(.n-button__border) {
-  border-color: var(--color-success) !important;
-  transition: border-color 0.35s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.save-btn :deep(.n-button__state-border) {
-  border-color: var(--color-success) !important;
-  transition: border-color 0.35s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.save-btn:active {
-  transform: scale(0.97);
-  transition:
-    background-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.15s cubic-bezier(0.2, 0, 0, 1);
-}
-
-/* ═══════════════════════════════════════════════════════════════════
- * ── Discard Button — error-container tonal fill ─────────────────
- * ═══════════════════════════════════════════════════════════════════ */
-.discard-btn {
-  background-color: var(--color-error-container) !important;
-  color: var(--color-error) !important;
-  transition:
-    background-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-
-.discard-btn:hover {
-  filter: brightness(1.1);
-  box-shadow: var(--shadow-elevated);
-}
-
-.discard-btn :deep(.n-button__border) {
-  border-color: var(--color-error-container) !important;
-  transition: border-color 0.35s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.discard-btn :deep(.n-button__state-border) {
-  border-color: var(--color-error-container) !important;
-  transition: border-color 0.35s cubic-bezier(0.2, 0, 0, 1);
-}
-
-.discard-btn:active {
-  transform: scale(0.97);
-  transition:
-    background-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    border-color 0.35s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  .action-bar__dot {
+    animation: none;
+  }
 }
 </style>

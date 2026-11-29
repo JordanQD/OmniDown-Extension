@@ -747,19 +747,6 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-:global(html.theme-light),
-:global(html.theme-dark),
-.options-root {
-  --accent-base: var(--color-accent, var(--color-primary));
-  --accent-label: var(--color-on-accent, var(--color-on-primary));
-  --accent-hover: color-mix(in srgb, var(--accent-base) 88%, var(--accent-label));
-  --accent-pressed: color-mix(in srgb, var(--accent-base) 76%, var(--accent-label));
-  --AccentFillColorDefaultBrush: var(--accent-base);
-  --AccentFillColorSecondaryBrush: var(--accent-hover);
-  --AccentFillColorTertiaryBrush: var(--accent-pressed);
-  --TextOnAccentFillColorPrimaryBrush: var(--accent-label);
-}
-
 .options-root {
   min-height: 100vh;
   background: var(--app-bg);

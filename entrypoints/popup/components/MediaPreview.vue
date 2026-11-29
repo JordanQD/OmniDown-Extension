@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue';
-import { NAlert, NInput, NQrCode, NButton } from 'naive-ui';
+import { NQrCode } from 'naive-ui';
+import { InfoBar } from 'winuionweb';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
+import PopupAction from './PopupAction.vue';
 import type { MediaItem } from '@/lib/media/messages';
 import { useI18n } from '@/shared/i18n/engine';
 const props = defineProps<{ item: MediaItem }>();
@@ -69,12 +72,11 @@ onUnmounted(() => {
 </script>
 <template>
   <section ref="container" class="preview">
-    <NButton size="small" quaternary @click="emit('close')">{{
-      t('media_settings_close_preview')
-    }}</NButton>
-    <NAlert v-if="error" type="info" :show-icon="false">{{
-      t('resources_preview_unavailable')
-    }}</NAlert>
+    <PopupAction @click="emit('close')">{{ t('media_settings_close_preview') }}</PopupAction>
+    <InfoBar
+      v-if="error"
+      v-bind="{ IsOpen: true, IsClosable: false, Message: t('resources_preview_unavailable') }"
+    />
     <video
       v-if="!['image', 'json', 'embedded', 'subtitle'].includes(item.kind)"
       ref="video"
@@ -85,7 +87,7 @@ onUnmounted(() => {
     <img v-else-if="item.kind === 'image'" :src="item.url" :alt="item.filename" />
     <details>
       <summary>{{ t('resources_url') }}</summary>
-      <NInput :value="item.url" readonly type="textarea" :aria-label="t('resources_url')" />
+      <WinTextInput :value="item.url" read-only multiline :label="t('resources_url')" />
       <NQrCode v-if="item.url.length < 1500" :value="item.url" :size="100" />
     </details>
   </section>

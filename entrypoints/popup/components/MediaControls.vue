@@ -2,7 +2,9 @@
 import { computed, onUnmounted, ref, watch } from 'vue';
 import { browser } from 'wxt/browser';
 import { z } from '@/lib/validation';
-import { NButton, NIcon, NSelect, NSlider, NTooltip } from 'naive-ui';
+import { NIcon } from 'naive-ui';
+import { Button as WinButton, Slider } from 'winuionweb';
+import WinSelect from '@/shared/components/WinSelect.vue';
 import {
   BrowsersOutline,
   CameraOutline,
@@ -154,14 +156,12 @@ onUnmounted(() => {
   <section class="player" :aria-label="t('resources_controls')">
     <header class="player__head">
       <h3 class="tool-title">{{ t('resources_controls') }}</h3>
-      <NSelect
+      <WinSelect
         v-if="players.length > 1"
         v-model:value="selected"
         class="player__pick"
-        size="tiny"
-        :consistent-menu-width="false"
         :options="options"
-        :aria-label="t('resources_controls')"
+        :label="t('resources_controls')"
       />
       <span v-else-if="current" class="player__name" :title="current.source">{{
         options[0]?.label.replace(/^1\. /, '')
@@ -171,27 +171,28 @@ onUnmounted(() => {
     <CollapsePanel :open="Boolean(current)">
       <div v-if="shown" class="player__body">
         <div class="transport">
-          <NButton
-            circle
-            type="primary"
+          <WinButton
             class="transport__play"
-            :aria-label="t(shown.paused ? 'resources_play' : 'resources_pause')"
+            v-bind="{
+              Width: 36,
+              Height: 32,
+              Padding: '0',
+              Style: 'AccentButtonStyle',
+              'AutomationProperties.Name': t(shown.paused ? 'resources_play' : 'resources_pause'),
+            }"
             @click="act({ action: shown.paused ? 'play' : 'pause', id: shown.id })"
           >
-            <template #icon
-              ><NIcon :size="18"
-                ><Transition name="icon-swap"
-                  ><Play v-if="shown.paused" key="play" /><Pause
-                    v-else
-                    key="pause" /></Transition></NIcon
-            ></template>
-          </NButton>
+            <NIcon :size="18"
+              ><Transition name="icon-swap"
+                ><Play v-if="shown.paused" key="play" /><Pause v-else key="pause" /></Transition
+            ></NIcon>
+          </WinButton>
           <span class="transport__clock"
             >{{ clock(shown.time)
             }}<span v-if="shown.duration"> / {{ clock(shown.duration) }}</span></span
           >
           <span class="transport__space" />
-          <NTooltip
+          <WinButton
             v-for="tool in [
               {
                 key: 'loop',
@@ -227,84 +228,84 @@ onUnmounted(() => {
                 : []),
             ]"
             :key="tool.key"
-            trigger="hover"
+            :title="tool.label"
+            :aria-pressed="tool.key === 'loop' ? tool.on : undefined"
+            v-bind="{
+              Width: 32,
+              Height: 32,
+              Padding: '0',
+              Style: tool.on ? 'AccentButtonStyle' : 'SubtleButtonStyle',
+              'AutomationProperties.Name': tool.label,
+            }"
+            @click="tool.run()"
           >
-            <template #trigger>
-              <NButton
-                quaternary
-                circle
-                size="small"
-                :class="{ 'transport__tool--on': tool.on }"
-                :aria-label="tool.label"
-                :aria-pressed="tool.key === 'loop' ? tool.on : undefined"
-                @click="tool.run()"
-              >
-                <template #icon
-                  ><NIcon><component :is="tool.icon" /></NIcon
-                ></template>
-              </NButton>
-            </template>
-            {{ tool.label }}
-          </NTooltip>
+            <NIcon :size="16"><component :is="tool.icon" /></NIcon>
+          </WinButton>
         </div>
-        <NSlider
+        <Slider
           v-if="shown.duration"
           class="player__seek"
-          :value="shown.time"
-          :min="0"
-          :max="shown.duration"
-          :step="0.1"
-          :format-tooltip="clock"
-          :aria-label="t('resources_time')"
-          @update:value="adjust('time', $event)"
+          v-bind="{
+            Value: shown.time,
+            Minimum: 0,
+            Maximum: shown.duration,
+            SmallChange: 0.1,
+            StepFrequency: 0.1,
+            ThumbToolTipValueConverter: clock,
+            'AutomationProperties.Name': t('resources_time'),
+          }"
+          v-on="{ 'update:Value': (value: number) => adjust('time', value) }"
         />
         <div class="player__row">
-          <NTooltip trigger="hover">
-            <template #trigger>
-              <NButton
-                quaternary
-                circle
-                size="small"
-                :aria-label="t('resources_mute')"
-                :aria-pressed="shown.muted"
-                @click="act({ action: 'muted', id: shown.id, value: !shown.muted })"
-              >
-                <template #icon
-                  ><NIcon
-                    ><Transition name="icon-swap"
-                      ><VolumeMuteOutline
-                        v-if="shown.muted || !shown.volume"
-                        key="muted" /><VolumeHighOutline v-else key="volume" /></Transition></NIcon
-                ></template>
-              </NButton>
-            </template>
-            {{ t('resources_mute') }}
-          </NTooltip>
-          <NSlider
+          <WinButton
+            :title="t('resources_mute')"
+            :aria-pressed="shown.muted"
+            v-bind="{
+              Width: 32,
+              Height: 32,
+              Padding: '0',
+              Style: 'SubtleButtonStyle',
+              'AutomationProperties.Name': t('resources_mute'),
+            }"
+            @click="act({ action: 'muted', id: shown.id, value: !shown.muted })"
+          >
+            <NIcon :size="16"
+              ><Transition name="icon-swap"
+                ><VolumeMuteOutline
+                  v-if="shown.muted || !shown.volume"
+                  key="muted" /><VolumeHighOutline v-else key="volume" /></Transition
+            ></NIcon>
+          </WinButton>
+          <Slider
             class="player__volume"
-            :value="shown.muted ? 0 : shown.volume"
-            :min="0"
-            :max="1"
-            :step="0.01"
-            :format-tooltip="(value: number) => `${Math.round(value * 100)}%`"
-            :aria-label="t('resources_volume')"
-            @update:value="adjust('volume', $event)"
+            v-bind="{
+              Value: shown.muted ? 0 : shown.volume,
+              Minimum: 0,
+              Maximum: 1,
+              SmallChange: 0.01,
+              StepFrequency: 0.01,
+              ThumbToolTipValueConverter: (value: number) => Math.round(value * 100) + '%',
+              'AutomationProperties.Name': t('resources_volume'),
+            }"
+            v-on="{ 'update:Value': (value: number) => adjust('volume', value) }"
           />
         </div>
-        <div class="player__row" role="radiogroup" :aria-label="t('resources_speed')">
+        <div class="player__row" role="group" :aria-label="t('resources_speed')">
           <span class="player__label">{{ t('resources_speed') }}</span>
           <div class="rates">
-            <button
+            <WinButton
               v-for="rate in rates"
               :key="rate"
-              type="button"
-              role="radio"
-              :aria-checked="shown.rate === rate"
-              :class="['rate', { 'rate--on': shown.rate === rate }]"
+              class="rate"
+              :aria-pressed="shown.rate === rate"
+              v-bind="{
+                Padding: '3,2',
+                Style: shown.rate === rate ? 'AccentButtonStyle' : 'SubtleButtonStyle',
+              }"
               @click="act({ action: 'rate', id: shown.id, value: rate })"
             >
               {{ rate }}×
-            </button>
+            </WinButton>
           </div>
         </div>
         <p v-if="failed" class="player__failed" role="status">{{ t('media_unsupported') }}</p>
@@ -367,10 +368,6 @@ onUnmounted(() => {
 .transport__space {
   flex: 1;
 }
-.transport__tool--on {
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-}
 .player__seek {
   margin: 2px 0 4px;
 }
@@ -402,32 +399,7 @@ onUnmounted(() => {
 .rate {
   flex: 1;
   min-width: 0;
-  height: 24px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  font: inherit;
-  font-size: 12px;
   font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition:
-    background-color 0.15s var(--m3-ease-emphasized),
-    color 0.15s var(--m3-ease-emphasized);
-}
-.rate:hover {
-  color: var(--color-on-surface);
-}
-.rate--on {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-weight: 600;
-  box-shadow: var(--shadow-card);
-}
-.rate:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 1px;
 }
 .player__failed {
   margin: 0;

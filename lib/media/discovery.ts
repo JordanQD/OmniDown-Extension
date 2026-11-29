@@ -85,7 +85,8 @@ export function startMediaDiscovery(options: {
       tabId,
       text: count ? (count > 99 ? '99+' : String(count)) : '',
     });
-    await browser.action.setBadgeBackgroundColor({ tabId, color: '#7B3ED1' });
+    // Use the darker blue from the OmniDown icon for contrast with the badge text.
+    await browser.action.setBadgeBackgroundColor({ tabId, color: '#0C62AB' });
   }
 
   async function observe(

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import SettingField from './SettingField.vue';
 import WinNumberInput from './WinNumberInput.vue';
-import WinTextInput from './WinTextInput.vue';
-import WinSelect from './WinSelect.vue';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 import MediaRuleActions from './MediaRuleActions.vue';
 import SettingsDialog from './SettingsDialog.vue';
 import { Button as WinButton, ToggleSwitch } from 'winuionweb';

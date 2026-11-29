@@ -8,8 +8,9 @@
  */
 import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue';
 import { browser } from 'wxt/browser';
-import { NButton, NConfigProvider, NIcon, NSkeleton, NSpin, NTab, NTabs } from 'naive-ui';
-import { AlertCircleOutline, PauseOutline, PlayOutline, RocketOutline } from '@vicons/ionicons5';
+import { NConfigProvider, NIcon, NSkeleton } from 'naive-ui';
+import { InfoBar, ProgressRing } from 'winuionweb';
+import { PauseOutline, PlayOutline, RocketOutline } from '@vicons/ionicons5';
 import {
   DesktopApiClient,
   checkConnection,
@@ -51,7 +52,8 @@ import PopupHeader from './components/PopupHeader.vue';
 import StatDashboard from './components/StatDashboard.vue';
 import TaskList from './components/TaskList.vue';
 import MediaPanel from './components/MediaPanel.vue';
-import ResourceCount from './components/ResourceCount.vue';
+import PopupTabs from './components/PopupTabs.vue';
+import PopupAction from './components/PopupAction.vue';
 import { usePopupNavigation } from './use-navigation';
 
 // ─── i18n + Theme ───────────────────────────────────────
@@ -111,6 +113,61 @@ const canResumeAll = computed(() =>
     ? !canPauseAll.value && Number(globalStat.value?.numWaiting) > 0
     : tasks.value.some((task) => task.status === 'paused'),
 );
+const engineError = computed(
+  () =>
+    errorType.value === 'ApiEngineStartingError' || errorType.value === 'ApiEngineUnavailableError',
+);
+const unavailableNotice = computed(() => {
+  if (engineError.value) {
+    return {
+      title:
+        errorType.value === 'ApiEngineStartingError'
+          ? i18n('error_engine_starting', 'OmniDown engine is starting')
+          : i18n('error_engine_unavailable', 'OmniDown engine is unavailable'),
+      message: i18n('error_engine_hint', 'Open OmniDown to check the engine, then reconnect.'),
+    };
+  }
+  if (phase.value === 'failed') {
+    return {
+      title: i18n('popup_launch_failed_title', 'Could not start OmniDown'),
+      message:
+        activationFailed.value && !openLink.value
+          ? i18n('popup_launch_link_hint', 'The browser can start OmniDown through a link instead.')
+          : i18n(
+              'popup_launch_failed_hint',
+              'Check that OmniDown is installed and its API settings are correct.',
+            ),
+    };
+  }
+  if (errorType.value === 'ApiAuthError') {
+    return {
+      title: i18n('popup_error_auth', 'API secret mismatch'),
+      message: i18n(
+        'popup_error_auth_hint',
+        'Check that the API secret in Settings matches your OmniDown configuration.',
+      ),
+    };
+  }
+  const port = String(connectionPort.value);
+  if (errorType.value === 'ApiTimeoutError') {
+    return {
+      title: i18n('popup_error_timeout', 'Connection timed out'),
+      message: i18nSub(
+        'popup_error_timeout_hint',
+        [port],
+        'Check your network or firewall settings. API port: ' + port,
+      ),
+    };
+  }
+  return {
+    title: i18n('popup_error_unreachable', 'Cannot connect to OmniDown'),
+    message: i18nSub(
+      'popup_error_unreachable_hint',
+      [port],
+      'Make sure OmniDown is running. API port: ' + port,
+    ),
+  };
+});
 const tabTransition = computed(() => (view.value === 'media' ? 'tab-forward' : 'tab-back'));
 const apiClient = new DesktopApiClient({ ...DEFAULT_CONNECTION_CONFIG });
 let stopPolling: (() => void) | null = null;
@@ -367,7 +424,8 @@ onUnmounted(() => {
     inline-theme-disabled
   >
     <div
-      class="popup-root"
+      class="popup-root win-theme-scope"
+      :class="theme.isDark.value ? 'theme-dark' : 'theme-light'"
       :lang="effectiveLocale.replace('_', '-')"
       :dir="['ar', 'fa'].includes(effectiveLocale) ? 'rtl' : 'ltr'"
     >
@@ -411,22 +469,16 @@ onUnmounted(() => {
             @toggle-enabled="toggleEnabled"
           />
 
-          <NTabs v-model:value="view" type="segment" size="small" class="popup-tabs">
-            <NTab name="downloads" :tab="i18n('media_downloads')" />
-            <NTab name="media">
-              <span class="sniffer-tab">
-                <span>{{ i18n('sniffer_tab') }}</span>
-                <ResourceCount
-                  :count="resourceCount"
-                  :label="i18nSub('sniffer_page_count', [String(resourceCount)])"
-                />
-              </span>
-            </NTab>
-          </NTabs>
+          <PopupTabs v-model="view" :resource-count="resourceCount" />
 
           <div class="popup-panes">
             <Transition :name="tabTransition">
-              <div v-show="view === 'downloads'">
+              <div
+                v-show="view === 'downloads'"
+                id="popup-pane-downloads"
+                role="tabpanel"
+                aria-labelledby="popup-tab-downloads"
+              >
                 <Transition name="phase-switch" mode="out-in">
                   <section
                     v-if="phase === 'initializing'"
@@ -457,7 +509,7 @@ onUnmounted(() => {
                     class="popup-page popup-launching"
                   >
                     <div class="popup-launching__content">
-                      <NSpin size="large" />
+                      <ProgressRing v-bind="{ Width: 32, Height: 32, IsActive: true }" />
                       <div class="popup-launching__copy" role="status" aria-live="polite">
                         <h2>{{ i18n('popup_launching_title', 'Starting OmniDown') }}</h2>
                         <p>
@@ -497,11 +549,9 @@ onUnmounted(() => {
                     />
                     <!-- The bulk action that applies shares the footer with opening the app. -->
                     <TransitionGroup tag="div" name="pop" class="popup-actions popup-actions--open">
-                      <NButton
+                      <PopupAction
                         v-if="canPauseAll || canResumeAll"
                         :key="canPauseAll ? 'pause' : 'resume'"
-                        size="small"
-                        secondary
                         :disabled="!enabled"
                         @click="canPauseAll ? pauseAll() : resumeAll()"
                       >
@@ -513,151 +563,61 @@ onUnmounted(() => {
                             ? i18n('popup_action_pause_all', 'Pause All')
                             : i18n('popup_action_resume_all', 'Resume All')
                         }}
-                      </NButton>
-                      <NButton
-                        key="open"
-                        size="small"
-                        secondary
-                        type="primary"
-                        :loading="opening"
-                        @click="openApp"
-                      >
+                      </PopupAction>
+                      <PopupAction key="open" accent :busy="opening" @click="openApp">
                         <template #icon>
                           <NIcon><RocketOutline /></NIcon>
                         </template>
                         {{ i18n('popup_action_open', 'Open OmniDown') }}
-                      </NButton>
+                      </PopupAction>
                     </TransitionGroup>
                   </section>
 
                   <section v-else :key="phase" class="popup-page popup-unavailable">
-                    <div class="popup-banner popup-banner--error">
-                      <NIcon :size="16" class="popup-banner__icon">
-                        <AlertCircleOutline />
-                      </NIcon>
-                      <div
-                        v-if="
-                          errorType === 'ApiEngineStartingError' ||
-                          errorType === 'ApiEngineUnavailableError'
-                        "
-                      >
-                        <p class="popup-banner__title">
-                          {{
-                            errorType === 'ApiEngineStartingError'
-                              ? i18n('error_engine_starting', 'OmniDown engine is starting')
-                              : i18n('error_engine_unavailable', 'OmniDown engine is unavailable')
-                          }}
-                        </p>
-                        <p class="popup-banner__hint">
-                          {{
-                            i18n(
-                              'error_engine_hint',
-                              'Open OmniDown to check the engine, then reconnect.',
-                            )
-                          }}
-                        </p>
-                      </div>
-                      <div v-else-if="phase === 'failed'">
-                        <p class="popup-banner__title">
-                          {{ i18n('popup_launch_failed_title', 'Could not start OmniDown') }}
-                        </p>
-                        <p class="popup-banner__hint">
-                          {{
-                            activationFailed && !openLink
-                              ? i18n(
-                                  'popup_launch_link_hint',
-                                  'The browser can start OmniDown through a link instead.',
-                                )
-                              : i18n(
-                                  'popup_launch_failed_hint',
-                                  'Check that OmniDown is installed and its API settings are correct.',
-                                )
-                          }}
-                        </p>
-                      </div>
-                      <div v-else-if="errorType === 'ApiAuthError'">
-                        <p class="popup-banner__title">
-                          {{ i18n('popup_error_auth', 'API secret mismatch') }}
-                        </p>
-                        <p class="popup-banner__hint">
-                          {{
-                            i18n(
-                              'popup_error_auth_hint',
-                              'Check that the API secret in Settings matches your OmniDown configuration.',
-                            )
-                          }}
-                        </p>
-                      </div>
-                      <div v-else-if="errorType === 'ApiTimeoutError'">
-                        <p class="popup-banner__title">
-                          {{ i18n('popup_error_timeout', 'Connection timed out') }}
-                        </p>
-                        <p class="popup-banner__hint">
-                          {{
-                            i18nSub(
-                              'popup_error_timeout_hint',
-                              [String(connectionPort)],
-                              `Check your network or firewall settings. API port: ${connectionPort}`,
-                            )
-                          }}
-                        </p>
-                      </div>
-                      <div v-else>
-                        <p class="popup-banner__title">
-                          {{ i18n('popup_error_unreachable', 'Cannot connect to OmniDown') }}
-                        </p>
-                        <p class="popup-banner__hint">
-                          {{
-                            i18nSub(
-                              'popup_error_unreachable_hint',
-                              [String(connectionPort)],
-                              `Make sure OmniDown is running. API port: ${connectionPort}`,
-                            )
-                          }}
-                        </p>
-                      </div>
+                    <div class="popup-banner">
+                      <InfoBar
+                        v-bind="{
+                          IsOpen: true,
+                          IsClosable: false,
+                          Severity: 'Error',
+                          Title: unavailableNotice.title,
+                          Message: unavailableNotice.message,
+                        }"
+                      />
                     </div>
-                    <div class="popup-actions popup-actions--unavailable">
-                      <NButton
-                        v-if="
-                          errorType === 'ApiEngineStartingError' ||
-                          errorType === 'ApiEngineUnavailableError'
-                        "
-                        size="small"
-                        secondary
-                        :loading="opening"
-                        @click="openApp"
-                        >{{ i18n('popup_action_open', 'Open OmniDown') }}</NButton
-                      >
-                      <NButton
+                    <div class="popup-actions">
+                      <PopupAction v-if="engineError" :busy="opening" @click="openApp">
+                        {{ i18n('popup_action_open', 'Open OmniDown') }}
+                      </PopupAction>
+                      <PopupAction
                         v-if="phase === 'failed' && activationFailed && !openLink"
-                        size="small"
-                        secondary
                         @click="launchThroughLink"
-                        >{{ i18n('popup_action_launch_link', 'Start Through a Link') }}</NButton
                       >
-                      <NButton
-                        size="small"
-                        type="primary"
-                        @click="errorType?.startsWith('ApiEngine') ? checkAgain() : launchApp()"
-                      >
-                        <template #icon>
-                          <NIcon><RocketOutline /></NIcon>
-                        </template>
+                        {{ i18n('popup_action_launch_link', 'Start Through a Link') }}
+                      </PopupAction>
+                      <PopupAction accent @click="engineError ? checkAgain() : launchApp()">
+                        <template #icon
+                          ><NIcon><RocketOutline /></NIcon
+                        ></template>
                         {{
-                          phase === 'failed' || errorType?.startsWith('ApiEngine')
+                          phase === 'failed' || engineError
                             ? i18n('popup_action_retry', 'Try Again')
                             : i18n('popup_action_launch', 'Launch OmniDown')
                         }}
-                      </NButton>
+                      </PopupAction>
                     </div>
                   </section>
                 </Transition>
               </div>
             </Transition>
             <Transition :name="tabTransition">
-              <div v-if="mediaVisited" v-show="view === 'media'">
-                <MediaPanel :active="view === 'media'" />
+              <div
+                v-show="view === 'media'"
+                id="popup-pane-media"
+                role="tabpanel"
+                aria-labelledby="popup-tab-media"
+              >
+                <MediaPanel v-if="mediaVisited" :active="view === 'media'" />
               </div>
             </Transition>
           </div>
@@ -668,28 +628,25 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+:global(html.theme-dark) {
+  color-scheme: dark;
+}
+
 .popup-unsupported {
   display: flex;
 }
 .popup-legacy {
   margin: 0 12px;
 }
-.sniffer-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-
 /* The browser caps the popup's height, at 600 pixels before zoom, and the
  * page scrolls past it: one scrollbar whatever the zoom. */
 .popup-root {
   --tab-shift: 24px;
   width: 100%;
   display: flex;
-  background: var(--color-surface);
-  color: var(--color-on-surface);
-  font-family: var(--font-sans);
+  background: var(--app-bg);
+  color: var(--text-primary);
+  font-family: var(--ContentControlThemeFontFamily, 'Segoe UI', var(--font-sans));
 }
 
 .popup-root[dir='rtl'] {
@@ -797,43 +754,8 @@ onUnmounted(() => {
   grid-template-rows: minmax(0, 1fr) auto;
 }
 
-.popup-unavailable > .popup-banner {
-  align-self: center;
-  width: calc(100% - 24px);
-  margin: 0 12px;
-}
-
-/* ── Disconnected Banner ─────────────────────────────────────── */
 .popup-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 4px 16px 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-}
-
-.popup-banner--error {
-  background: color-mix(in srgb, var(--color-error) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-error) 20%, transparent);
-}
-
-.popup-banner__icon {
-  color: var(--color-error);
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-
-.popup-banner__title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-error);
-}
-
-.popup-banner__hint {
-  font-size: 11px;
-  color: var(--color-on-surface-variant);
-  margin-top: 2px;
+  margin-inline: 12px;
 }
 
 /* ── Actions ─────────────────────────────────────────────────── */
@@ -846,18 +768,13 @@ onUnmounted(() => {
   padding: 8px 12px 12px;
 }
 
-/* One spacing rhythm: 12px gutters, 8px between blocks, 12px at both ends. */
-.popup-tabs {
-  padding: 0 12px 8px;
-}
-
 .popup-page {
   display: grid;
   gap: 8px;
 }
 
 /* Footer buttons share its width evenly, connected or not. */
-.popup-actions > .n-button {
+.popup-actions > .popup-action {
   flex: 1;
 }
 

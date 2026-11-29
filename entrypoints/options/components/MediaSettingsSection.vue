@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import WinSelect from './WinSelect.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 import SettingField from './SettingField.vue';
 import SettingToggle from './SettingToggle.vue';
 import { NPopconfirm } from 'naive-ui';

@@ -1,3 +1,17 @@
+html.theme-light,
+html.theme-dark,
+.win-theme-scope.options-root,
+.win-theme-scope.popup-root {
+  --accent-base: var(--color-accent, var(--color-primary));
+  --accent-label: var(--color-on-accent, var(--color-on-primary));
+  --accent-hover: color-mix(in srgb, var(--accent-base) 88%, var(--accent-label));
+  --accent-pressed: color-mix(in srgb, var(--accent-base) 76%, var(--accent-label));
+  --AccentFillColorDefaultBrush: var(--accent-base);
+  --AccentFillColorSecondaryBrush: var(--accent-hover);
+  --AccentFillColorTertiaryBrush: var(--accent-pressed);
+  --TextOnAccentFillColorPrimaryBrush: var(--accent-label);
+}
+
 /* Match the Gallery's per-edge elevation borders in the published 0.1.0 controls. */
 @media (forced-colors: none) {
   html.theme-light .win-btn.DefaultButtonStyle {

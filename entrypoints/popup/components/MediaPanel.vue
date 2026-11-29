@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, h, onMounted, onUnmounted, ref, resolveComponent, watch } from 'vue';
 import { browser } from 'wxt/browser';
 import { z } from '@/lib/validation';
+import { NIcon } from 'naive-ui';
 import {
-  NAlert,
-  NButton,
-  NCheckbox,
-  NEmpty,
-  NInput,
-  NSwitch,
-  NSpin,
-  NDropdown,
-  NPopselect,
-  NIcon,
-  NTooltip,
-} from 'naive-ui';
+  Button as WinButton,
+  CheckBox,
+  InfoBar,
+  MenuFlyout,
+  ProgressRing,
+  ToggleSwitch,
+} from 'winuionweb';
+import WinSelect from '@/shared/components/WinSelect.vue';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
+import MediaResourceList from './MediaResourceList.vue';
+import PopupAction from './PopupAction.vue';
 import {
   sendMediaCommand,
   type MediaCommand,
@@ -39,12 +39,12 @@ import {
   OptionsOutline,
   EllipsisHorizontalOutline,
   RefreshOutline,
-  SearchOutline,
-  SwapVerticalOutline,
   OpenOutline,
   CheckmarkOutline,
   ChevronDownOutline,
   FilmOutline,
+  DocumentOutline,
+  LayersOutline,
   GlobeOutline,
 } from '@vicons/ionicons5';
 
@@ -52,6 +52,8 @@ const props = withDefaults(defineProps<{ active?: boolean; expanded?: boolean }>
   active: true,
 });
 const { t, tSub, effectiveLocale } = useI18n();
+const ButtonFlyout = resolveComponent('Button.Flyout');
+const MenuFlyoutItem = resolveComponent('MenuFlyoutItem');
 const state = ref<MediaList | null>(null);
 const tabId = ref<number>();
 const allTabs = ref(false);
@@ -61,6 +63,9 @@ const sort = ref('time');
 const selectedId = ref('');
 const checked = ref(new Set<string>());
 const error = ref('');
+function clearError(open: boolean): void {
+  if (!open) error.value = '';
+}
 const busy = ref(false);
 const rowBusy = ref(new Set<string>());
 const downloadIntent = ref('');
@@ -171,21 +176,43 @@ const sorts = computed(() => [
   { value: 'name', label: t('resources_name') },
 ]);
 const showFilters = computed(() => resourceCount.value >= 4 || hasFilter.value);
+const kindIcons = {
+  fragment: LayersOutline,
+  file: DocumentOutline,
+  hls: FilmOutline,
+};
 /** Types with their counts under the current search; the chosen one stays even at zero. */
 const kinds = computed(() => {
   const counts = new Map<string, number>();
   for (const item of searched.value) counts.set(item.kind, (counts.get(item.kind) ?? 0) + 1);
   if (kind.value !== 'all' && !counts.has(kind.value)) counts.set(kind.value, 0);
-  return [['all', searched.value.length] as const, ...counts].map(([value, count]) => ({
-    value,
-    count,
-    label:
+  const prominent = Object.entries(kindIcons).flatMap(([value, icon]) => {
+    const count = counts.get(value);
+    return count === undefined ? [] : [{ value, count, icon }];
+  });
+  const others = [...counts]
+    .filter(([value]) => !Object.hasOwn(kindIcons, value))
+    .map(([value, count]) => ({ value, count, icon: undefined }));
+  return [
+    { value: 'all', count: searched.value.length, icon: undefined },
+    ...prominent,
+    ...others,
+  ].map(({ value, count, icon }) => {
+    const label =
       value === 'all'
         ? t('resources_all')
         : ['hls', 'dash', 'json'].includes(value)
           ? value.toUpperCase()
-          : t(`resources_kind_${value}`),
-  }));
+          : t(`resources_kind_${value}`);
+    return {
+      value,
+      content: h('span', { class: 'resource-kind-label' }, [
+        icon ? h(NIcon, { size: 14, 'aria-hidden': 'true' }, () => h(icon)) : null,
+        label,
+        h('span', { class: 'resource-kind-count' }, ` ${count}`),
+      ]),
+    };
+  });
 });
 /** One type needs no chips to choose it. */
 const showKinds = computed(() => kinds.value.length > 2 || kind.value !== 'all');
@@ -233,6 +260,12 @@ watch([allTabs, () => props.active], () => {
   selectedId.value = '';
   void refresh();
 });
+function setDiscoveryEnabled(enabled: boolean): void {
+  if (tabId.value !== undefined) {
+    void command({ type: 'MEDIA_ENABLE', tabId: tabId.value, enabled });
+  }
+}
+
 async function command(value: MediaCommand) {
   const id = 'candidateId' in value ? value.candidateId : undefined;
   if (id ? rowBusy.value.has(id) : busy.value) return;
@@ -470,12 +503,10 @@ onUnmounted(() => {
 </script>
 <template>
   <section class="resources" :class="{ expanded }" :aria-busy="busy || loading">
-    <NSpin v-if="loading" class="resource-state" size="small" />
-    <NEmpty
-      v-else-if="tabId === undefined"
-      class="resource-state"
-      :description="t('media_open_page')"
-    />
+    <div v-if="loading" class="resource-state">
+      <ProgressRing v-bind="{ Width: 24, Height: 24, IsActive: true }" />
+    </div>
+    <p v-else-if="tabId === undefined" class="resource-state">{{ t('media_open_page') }}</p>
     <template v-else>
       <div class="resource-head">
         <header class="resource-toolbar">
@@ -495,64 +526,48 @@ onUnmounted(() => {
               <span v-if="!allTabs && pageHost">{{ pageHost }}</span>
             </div>
           </div>
-          <NPopselect
+          <WinSelect
+            class="resource-scope"
             :value="allTabs ? 'all' : 'current'"
             :options="scopes"
-            trigger="click"
+            :label="t('media_sources')"
             @update:value="allTabs = $event === 'all'"
-          >
-            <NButton
-              size="small"
-              quaternary
-              icon-placement="right"
-              class="resource-picker"
-              :aria-label="t('media_sources')"
-            >
-              {{ allTabs ? t('resources_other') : t('resources_current') }}
-              <template #icon>
-                <NIcon><ChevronDownOutline /></NIcon>
-              </template>
-            </NButton>
-          </NPopselect>
+          />
           <span class="toolbar-space" />
-          <NTooltip trigger="hover">
-            <template #trigger>
-              <NSwitch
-                size="small"
-                :value="state?.enabled"
-                :aria-label="t('media_discover')"
-                @update:value="command({ type: 'MEDIA_ENABLE', tabId, enabled: $event })"
-              />
-            </template>
-            {{ t('media_discover') }}
-          </NTooltip>
-          <NButton
+          <ToggleSwitch
+            class="resource-discovery"
+            :title="t('media_discover')"
+            v-bind="{
+              IsOn: state?.enabled ?? false,
+              MinWidth: 0,
+              OnContent: t('media_discover'),
+              OffContent: t('media_discover'),
+            }"
+            v-on="{ 'update:IsOn': setDiscoveryEnabled }"
+          />
+          <WinButton
             v-if="split"
-            size="small"
-            :secondary="toolsOpen"
-            :quaternary="!toolsOpen"
-            :type="toolsOpen ? 'primary' : 'default'"
+            v-bind="{ Style: toolsOpen ? 'AccentButtonStyle' : 'DefaultButtonStyle' }"
             :aria-expanded="toolsOpen"
             @click="toolsOpen = !toolsOpen"
           >
-            <template #icon
-              ><NIcon><OptionsOutline /></NIcon
-            ></template>
             {{ t('resources_tools') }}
-          </NButton>
-          <NTooltip v-else
-            ><template #trigger
-              ><NButton
-                size="small"
-                quaternary
-                circle
-                :aria-label="t('resources_tools')"
-                :aria-expanded="toolsOpen"
-                @click="toolsOpen = !toolsOpen"
-                ><template #icon
-                  ><NIcon><OptionsOutline /></NIcon></template></NButton></template
-            >{{ t('resources_tools') }}</NTooltip
+          </WinButton>
+          <WinButton
+            v-else
+            :title="t('resources_tools')"
+            :aria-expanded="toolsOpen"
+            v-bind="{
+              Width: 32,
+              Height: 32,
+              Padding: '0',
+              Style: toolsOpen ? 'AccentButtonStyle' : 'SubtleButtonStyle',
+              'AutomationProperties.Name': t('resources_tools'),
+            }"
+            @click="toolsOpen = !toolsOpen"
           >
+            <NIcon :size="16" aria-hidden="true"><OptionsOutline /></NIcon>
+          </WinButton>
         </header>
         <CollapsePanel v-if="!split" :open="toolsOpen"
           ><div class="resource-tools">
@@ -563,7 +578,11 @@ onUnmounted(() => {
             /></div
         ></CollapsePanel>
       </div>
-      <NAlert v-if="error" type="error" closable @close="error = ''">{{ t(error) }}</NAlert>
+      <InfoBar
+        v-if="error"
+        v-bind="{ IsOpen: true, Severity: 'Error', Message: t(error) }"
+        v-on="{ 'update:IsOpen': clearError }"
+      />
       <div
         :class="[
           'resource-body',
@@ -608,69 +627,60 @@ onUnmounted(() => {
               <!-- Filters earn their space once the list is long enough to need them. -->
               <CollapsePanel :open="showFilters">
                 <div class="resource-filters">
-                  <NInput
+                  <WinTextInput
                     v-model:value="query"
                     class="resource-search"
-                    size="small"
-                    clearable
                     :placeholder="t('media_filter')"
-                    :aria-label="t('media_filter')"
-                  >
-                    <template #prefix>
-                      <NIcon><SearchOutline /></NIcon>
-                    </template>
-                  </NInput>
-                  <NPopselect v-model:value="sort" :options="sorts" trigger="click">
-                    <NButton
-                      size="small"
-                      quaternary
-                      icon-placement="right"
-                      class="resource-picker"
-                      :aria-label="t('resources_sort')"
-                    >
-                      {{ sorts.find((option) => option.value === sort)?.label }}
-                      <template #icon>
-                        <NIcon><SwapVerticalOutline /></NIcon>
-                      </template>
-                    </NButton>
-                  </NPopselect>
+                    :label="t('media_filter')"
+                  />
+                  <WinSelect
+                    v-model:value="sort"
+                    class="resource-sort"
+                    :options="sorts"
+                    :label="t('resources_sort')"
+                  />
                 </div>
                 <div
                   v-if="showKinds"
                   class="resource-kinds"
-                  role="radiogroup"
+                  role="group"
                   :aria-label="t('resources_type')"
                 >
-                  <button
+                  <WinButton
                     v-for="option in kinds"
                     :key="option.value"
-                    type="button"
-                    role="radio"
-                    :aria-checked="kind === option.value"
-                    :class="['resource-kind', { 'resource-kind--active': kind === option.value }]"
+                    class="resource-kind"
+                    :aria-pressed="kind === option.value"
+                    v-bind="{
+                      Style: kind === option.value ? 'AccentButtonStyle' : 'DefaultButtonStyle',
+                      CornerRadius: '16',
+                      Padding: '10,4',
+                      Content: option.content,
+                    }"
                     @click="kind = option.value"
-                  >
-                    {{ option.label }}<span class="resource-kind-count">{{ option.count }}</span>
-                  </button>
+                  />
                 </div>
               </CollapsePanel>
               <div
                 v-if="visibleItems.length > 1 || expanded || allTabs || hasFilter"
                 class="resource-list-head"
               >
-                <NCheckbox
+                <CheckBox
                   v-if="visibleItems.length > 1"
-                  :checked="allVisibleChecked"
-                  :indeterminate="!allVisibleChecked && someVisibleChecked"
                   :aria-label="t('resources_select_all')"
-                  @update:checked="toggleVisible"
+                  v-bind="{
+                    IsThreeState: true,
+                    IsChecked: !allVisibleChecked && someVisibleChecked ? null : allVisibleChecked,
+                    MinWidth: 0,
+                  }"
+                  v-on="{ 'update:IsChecked': toggleVisible }"
                 />
                 <span class="resource-summary">{{
                   tSub('sniffer_results', [String(filtered.length), String(resourceCount)])
                 }}</span>
               </div>
-              <div class="resource-list">
-                <template v-for="row in rows" :key="row.key">
+              <MediaResourceList v-if="rows.length" :rows="rows" v-slot="{ row }">
+                <div class="resource-item" role="listitem" @keydown.enter.stop @keydown.space.stop>
                   <article v-if="row.group" class="resource-row resource-row--tracks">
                     <span class="resource-tracks-icon" aria-hidden="true"
                       ><NIcon :size="18"><FilmOutline /></NIcon
@@ -692,37 +702,42 @@ onUnmounted(() => {
                       <small v-if="allTabs">{{ row.group[0]!.title }}</small>
                     </button>
                     <div class="row-actions">
-                      <NTooltip trigger="hover">
-                        <template #trigger>
-                          <NButton
-                            size="small"
-                            quaternary
-                            circle
-                            :aria-label="t('media_track_files')"
-                            :aria-expanded="expandedGroups.has(row.key)"
-                            @click="toggleGroup(row.key)"
-                          >
-                            <template #icon
-                              ><NIcon
-                                class="resource-expand"
-                                :class="{ 'resource-expand--open': expandedGroups.has(row.key) }"
-                                ><ChevronDownOutline /></NIcon
-                            ></template>
-                          </NButton>
-                        </template>
-                        {{ t('media_track_files') }}
-                      </NTooltip>
+                      <WinButton
+                        :title="t('media_track_files')"
+                        :aria-expanded="expandedGroups.has(row.key)"
+                        v-bind="{
+                          Style: 'SubtleButtonStyle',
+                          Width: 32,
+                          Height: 32,
+                          Padding: '0',
+                          'AutomationProperties.Name': t('media_track_files'),
+                        }"
+                        @click="toggleGroup(row.key)"
+                      >
+                        <NIcon
+                          :size="16"
+                          class="resource-expand"
+                          :class="{ 'resource-expand--open': expandedGroups.has(row.key) }"
+                          ><ChevronDownOutline
+                        /></NIcon>
+                      </WinButton>
                     </div>
                   </article>
                   <article
                     v-else-if="row.item"
                     :class="['resource-row', { 'resource-row--member': row.member }]"
                   >
-                    <NCheckbox
-                      :checked="checked.has(row.item.id)"
-                      :disabled="row.item.method !== 'GET'"
+                    <CheckBox
                       :aria-label="row.item.filename || row.item.title"
-                      @update:checked="toggle(row.item.id, $event)"
+                      v-bind="{
+                        IsChecked: checked.has(row.item.id),
+                        IsEnabled: row.item.method === 'GET',
+                        MinWidth: 0,
+                      }"
+                      v-on="{
+                        'update:IsChecked': (value: unknown) =>
+                          toggle(row.item!.id, value === true),
+                      }"
                     />
                     <button class="resource-title" @click="select(row.item)">
                       <strong :title="sourceName(row.item).full"
@@ -760,38 +775,38 @@ onUnmounted(() => {
                       >
                     </button>
                     <div class="row-actions">
-                      <NTooltip
+                      <div
                         v-for="rowAction in rowActions(row.item)"
                         :key="rowAction.key"
-                        trigger="hover"
+                        class="row-action"
+                        :class="{ 'row-action--secondary': rowAction.secondary }"
                       >
-                        <template #trigger>
-                          <NButton
-                            size="small"
-                            quaternary
-                            circle
-                            :type="
-                              rowAction.key === 'download' || rowAction.key === 'downloaded'
-                                ? 'primary'
-                                : 'default'
-                            "
-                            :class="{ 'row-action--secondary': rowAction.secondary }"
-                            :aria-label="rowAction.label"
-                            :loading="rowAction.key === 'download' && rowBusy.has(row.item.id)"
-                            :disabled="rowAction.key === 'download' && row.item.method !== 'GET'"
-                            @click="rowAction.run()"
-                          >
-                            <template #icon
-                              ><NIcon
-                                ><Transition name="icon-swap"
-                                  ><component
-                                    :is="rowAction.icon"
-                                    :key="rowAction.key" /></Transition></NIcon
-                            ></template>
-                          </NButton>
-                        </template>
-                        {{ rowAction.label }}
-                      </NTooltip>
+                        <WinButton
+                          :title="rowAction.label"
+                          v-bind="{
+                            Style: 'SubtleButtonStyle',
+                            Width: 32,
+                            Height: 32,
+                            Padding: '0',
+                            Foreground: rowAction.secondary
+                              ? undefined
+                              : 'var(--AccentTextFillColorPrimaryBrush)',
+                            IsEnabled:
+                              rowAction.key !== 'download' ||
+                              (row.item.method === 'GET' && !rowBusy.has(row.item.id)),
+                            'AutomationProperties.Name': rowAction.label,
+                          }"
+                          @click="rowAction.run()"
+                        >
+                          <ProgressRing
+                            v-if="rowAction.key === 'download' && rowBusy.has(row.item.id)"
+                            v-bind="{ Width: 14, Height: 14, IsActive: true }"
+                          />
+                          <NIcon v-else :size="16" aria-hidden="true"
+                            ><component :is="rowAction.icon"
+                          /></NIcon>
+                        </WinButton>
+                      </div>
                     </div>
                   </article>
                   <MediaPreview
@@ -799,48 +814,66 @@ onUnmounted(() => {
                     :item="row.item"
                     @close="preview = undefined"
                   />
-                </template>
-                <NEmpty v-if="!filtered.length" :description="t('media_none')" />
-              </div>
+                </div>
+              </MediaResourceList>
+              <p v-else class="resource-state">{{ t('media_none') }}</p>
               <footer class="resource-actions">
-                <NDropdown trigger="click" :options="actions" @select="action"
-                  ><NButton size="small" quaternary circle :aria-label="t('resources_tools')"
-                    ><template #icon
-                      ><NIcon><EllipsisHorizontalOutline /></NIcon></template></NButton
-                ></NDropdown>
-                <NTooltip v-for="tool in footerTools" :key="tool.key" trigger="hover"
-                  ><template #trigger
-                    ><NButton
-                      size="small"
-                      quaternary
-                      circle
-                      :aria-label="tool.label"
-                      @click="tool.run()"
-                      ><template #icon
-                        ><NIcon
-                          :class="{ 'resource-scan': tool.key === 'scan' }"
-                          :style="
-                            tool.key === 'scan'
-                              ? { transform: `rotate(${scanTurns}turn)` }
-                              : undefined
-                          "
-                          ><component :is="tool.icon" /></NIcon></template></NButton></template
-                  >{{ tool.label }}</NTooltip
+                <WinButton
+                  :title="t('resources_tools')"
+                  v-bind="{
+                    Style: 'SubtleButtonStyle',
+                    Width: 32,
+                    Height: 32,
+                    Padding: '0',
+                    'AutomationProperties.Name': t('resources_tools'),
+                  }"
                 >
+                  <NIcon :size="16" aria-hidden="true"><EllipsisHorizontalOutline /></NIcon>
+                  <ButtonFlyout>
+                    <MenuFlyout v-bind="{ Placement: 'TopEdgeAlignedLeft' }">
+                      <MenuFlyoutItem
+                        v-for="entry in actions"
+                        :key="entry.key"
+                        v-bind="{ Text: entry.label, IsEnabled: !entry.disabled }"
+                        v-on="{ Click: () => action(entry.key) }"
+                      />
+                    </MenuFlyout>
+                  </ButtonFlyout>
+                </WinButton>
+                <WinButton
+                  v-for="tool in footerTools"
+                  :key="tool.key"
+                  :title="tool.label"
+                  v-bind="{
+                    Style: 'SubtleButtonStyle',
+                    Width: 32,
+                    Height: 32,
+                    Padding: '0',
+                    'AutomationProperties.Name': tool.label,
+                  }"
+                  @click="tool.run()"
+                >
+                  <NIcon
+                    :size="16"
+                    aria-hidden="true"
+                    :class="{ 'resource-scan': tool.key === 'scan' }"
+                    :style="
+                      tool.key === 'scan'
+                        ? { transform: 'rotate(' + scanTurns + 'turn)' }
+                        : undefined
+                    "
+                    ><component :is="tool.icon"
+                  /></NIcon>
+                </WinButton>
                 <span class="toolbar-space" />
-                <!-- The right side always holds the batch download; checked rows enable it. -->
-                <TransitionGroup tag="div" name="pop" class="resource-batch">
-                  <NButton
-                    v-if="visibleItems.length > 1 || checkedItems.length"
-                    key="download"
-                    size="small"
-                    type="primary"
-                    :loading="busy"
-                    :disabled="!checkedItems.length"
-                    @click="batch('download')"
-                    >{{ t('media_download') }} · {{ checkedItems.length }}</NButton
-                  >
-                </TransitionGroup>
+                <PopupAction
+                  v-if="visibleItems.length > 1 || checkedItems.length"
+                  accent
+                  :busy="busy"
+                  :disabled="!checkedItems.length"
+                  @click="batch('download')"
+                  >{{ t('media_download') }} · {{ checkedItems.length }}</PopupAction
+                >
               </footer>
             </div></Transition
           >
@@ -880,55 +913,44 @@ onUnmounted(() => {
 .resource-kinds {
   display: flex;
   gap: 6px;
-  padding-top: 8px;
+  padding-block: 2px 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .resource-kind {
-  display: inline-flex;
   flex: none;
+}
+
+.resource-kind:not(.AccentButtonStyle) {
+  --ButtonBackground: var(--SubtleFillColorSecondaryBrush);
+  --ButtonBackgroundPointerOver: var(--SubtleFillColorTertiaryBrush);
+}
+
+:deep(.resource-kind-label) {
+  display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid var(--color-outline-variant);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s;
+  font-size: 13px;
 }
 
-.resource-kind:hover {
-  background: var(--color-surface-container-high);
-}
-
-.resource-kind--active {
-  border-color: transparent;
-  background: var(--color-primary-container);
-  color: var(--color-on-primary-container);
-}
-
-.resource-kind-count {
+:deep(.resource-kind-count) {
   font-variant-numeric: tabular-nums;
   opacity: 0.72;
 }
 
 .resources {
+  --resource-gutter: 12px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 12px 12px;
+  padding-inline: var(--resource-gutter);
   min-width: 0;
 }
 .resource-state {
   margin: 24px auto;
+  text-align: center;
+  color: var(--text-secondary);
 }
 .resource-tools {
   margin-bottom: 4px;
@@ -1034,8 +1056,12 @@ onUnmounted(() => {
   align-items: center;
   min-height: 36px;
 }
-.resource-toolbar > .n-select {
-  width: 150px;
+.resource-scope {
+  width: min(148px, 45%);
+}
+
+.resource-discovery :deep(.win-switch-label) {
+  display: none;
 }
 .toolbar-space {
   flex: 1;
@@ -1053,45 +1079,22 @@ onUnmounted(() => {
   gap: 4px;
   padding-bottom: 8px;
 }
-.resource-filters > .n-input {
+.resource-search {
   flex: 1;
   min-width: 0;
 }
-/* A quiet well rather than a boxed field; the focus ring still marks entry. */
-.resource-search {
-  border-radius: 10px;
-  background-color: var(--color-surface-well);
-}
-.resource-search :deep(.n-input__border) {
-  border-color: transparent;
-}
-/* Text pickers read as labels until hovered. */
-.resource-picker {
-  padding-inline: 8px;
-  color: var(--color-on-surface-variant);
-  font-weight: 500;
-}
-.resource-batch {
-  display: flex;
-  gap: 6px;
-}
-.resource-list {
-  display: grid;
-  align-content: start;
-  gap: 2px;
+.resource-sort {
+  flex: 0 0 104px;
 }
 .resource-row {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 8px 6px 8px 10px;
-  border-radius: 12px;
+  border-radius: 4px;
   content-visibility: auto;
   contain-intrinsic-size: auto 60px;
   transition: background-color 0.2s var(--m3-ease-emphasized);
-}
-.resource-row:hover {
-  background: var(--color-surface-well);
 }
 .resource-title {
   min-width: 0;
@@ -1109,9 +1112,9 @@ onUnmounted(() => {
   display: flex;
   flex-shrink: 0;
 }
-.row-actions .n-button {
+.row-action {
   width: 32px;
-  height: 32px;
+  overflow: clip;
 }
 /* In the popup a row shows only its download until it is hovered or focused. */
 .resources:not(.expanded) .row-actions .row-action--secondary {
@@ -1186,7 +1189,7 @@ onUnmounted(() => {
 .resource-expand--open {
   transform: rotate(180deg);
 }
-.resource-row:has(.n-checkbox--checked) {
+.resource-row:has(.win-checkbox[aria-checked='true']) {
   background: color-mix(in srgb, var(--color-primary-container) 30%, transparent);
 }
 .resource-actions {
@@ -1195,8 +1198,14 @@ onUnmounted(() => {
   align-items: center;
   position: sticky;
   bottom: 0;
-  padding: 8px 0 0;
-  background: var(--color-surface);
+  z-index: 1;
+  padding: 8px var(--resource-gutter) 12px;
+  border-block-start: 1px solid var(--DividerStrokeColorDefaultBrush);
+  background: var(--SolidBackgroundFillColorBaseBrush, var(--app-bg));
+}
+
+.resources:not(.expanded) .resource-actions {
+  margin-inline: calc(-1 * var(--resource-gutter));
 }
 @media (max-width: 440px) {
   .resources.expanded {

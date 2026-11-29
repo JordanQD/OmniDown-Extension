@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import { Button as WinButton } from 'winuionweb';
 import { useI18n } from '@/shared/i18n/engine';
 import SettingsIcon from './SettingsIcon.vue';
-import WinTextInput from './WinTextInput.vue';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
 
 const props = defineProps<{ value: string[]; label: string; placeholder?: string; max?: number }>();
 const emit = defineEmits<{ 'update:value': [value: string[]] }>();

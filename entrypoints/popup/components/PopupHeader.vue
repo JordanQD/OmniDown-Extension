@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 /** Popup header component. */
-import { NIcon, NSwitch } from 'naive-ui';
+import { Button as WinButton, ToggleSwitch } from 'winuionweb';
 import { SettingsOutline } from '@vicons/ionicons5';
 import type { ConnectionStatus } from '@/lib/api';
 import { useI18n } from '@/shared/i18n/engine';
@@ -50,9 +50,8 @@ const { t: i18n } = useI18n();
     </div>
     <div class="popup-header__controls">
       <CurrentSite />
-      <!-- Interception toggle — NSwitch + contextual label -->
       <div class="popup-header__toggle">
-        <span class="popup-header__toggle-crossfade">
+        <span class="popup-header__toggle-crossfade" aria-hidden="true">
           <span
             :class="[
               'popup-header__toggle-label',
@@ -72,17 +71,30 @@ const { t: i18n } = useI18n();
             {{ i18n('popup_toggle_disabled', 'Paused') }}
           </span>
         </span>
-        <NSwitch :value="props.enabled" size="small" @update:value="emit('toggle-enabled')" />
+        <ToggleSwitch
+          v-bind="{
+            IsOn: props.enabled,
+            MinWidth: 0,
+            OnContent: i18n('popup_toggle_enabled', 'Intercepting'),
+            OffContent: i18n('popup_toggle_disabled', 'Paused'),
+          }"
+          v-on="{ 'update:IsOn': () => emit('toggle-enabled') }"
+        />
       </div>
-      <!-- Settings gear -->
-      <button
-        type="button"
+      <WinButton
         class="popup-header__settings"
         :title="i18n('popup_action_settings', 'Settings')"
+        v-bind="{
+          Width: 32,
+          Height: 32,
+          Padding: '0',
+          Style: 'SubtleButtonStyle',
+          'AutomationProperties.Name': i18n('popup_action_settings', 'Settings'),
+        }"
         @click="emit('settings')"
       >
-        <NIcon :size="18"><SettingsOutline /></NIcon>
-      </button>
+        <SettingsOutline width="18" height="18" aria-hidden="true" />
+      </WinButton>
     </div>
   </header>
 </template>
@@ -92,7 +104,7 @@ const { t: i18n } = useI18n();
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--color-surface);
+  background: var(--app-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -158,6 +170,10 @@ const { t: i18n } = useI18n();
   gap: 6px;
 }
 
+.popup-header__toggle :deep(.win-switch-label) {
+  display: none;
+}
+
 /* Cross-fade container: sized by the wider label, children overlap */
 .popup-header__toggle-crossfade {
   position: relative;
@@ -202,36 +218,7 @@ const { t: i18n } = useI18n();
   color: var(--color-on-surface-variant);
 }
 
-/* ── Settings button ──────────────────────────────────────── */
 .popup-header__settings {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: none;
-  background: transparent;
-  color: var(--color-on-surface-variant);
-  border-radius: 50%;
-  cursor: pointer;
-  /* Release: spring-back (emphasized-decelerate) */
-  transition:
-    color 0.15s cubic-bezier(0.2, 0, 0, 1),
-    background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.35s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-
-.popup-header__settings:hover {
-  color: var(--color-on-surface);
-  background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
-}
-
-.popup-header__settings:active {
-  transform: scale(0.92);
-  /* Press: fast compress (emphasized) */
-  transition:
-    color 0.15s cubic-bezier(0.2, 0, 0, 1),
-    background-color 0.15s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.15s cubic-bezier(0.2, 0, 0, 1);
+  flex: none;
 }
 </style>

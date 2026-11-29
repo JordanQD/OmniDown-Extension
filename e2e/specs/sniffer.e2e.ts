@@ -31,7 +31,7 @@ async function finish(gid: string): Promise<Tracked> {
 
 async function openSniffer(extension: Extension, page: Page) {
   const popup = await extension.popup(page);
-  await popup.locator('.popup-tabs .n-tabs-tab', { hasText: 'Sniffer' }).click();
+  await popup.getByRole('tab', { name: /Sniffer/ }).click();
   await expect(popup.locator('.resources')).toBeVisible();
   return popup;
 }

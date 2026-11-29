@@ -7,6 +7,7 @@ const props = defineProps<{
   options: readonly { value: T; label: string }[];
   label?: string;
   placeholder?: string;
+  disabled?: boolean;
 }>();
 const emit = defineEmits<{ 'update:value': [value: T] }>();
 const selectedItem = computed(() => props.options.find(({ value }) => value === props.value));
@@ -26,8 +27,8 @@ function update(_sender: unknown, { AddedItems }: { AddedItems: unknown[] }): vo
         ItemsSource: options,
         SelectedItem: selectedItem,
         DisplayMemberPath: 'label',
-        PlaceholderText: placeholder,
-        'AutomationProperties.Name': label,
+        PlaceholderText: placeholder ?? label,
+        IsEnabled: !disabled,
         Width: '100%',
         MinWidth: 0,
         MaxDropDownHeight: 360,

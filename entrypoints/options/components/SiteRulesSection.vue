@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-import WinTextInput from './WinTextInput.vue';
-import WinSelect from './WinSelect.vue';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 /** Site rules management section. */
 import { ref, computed } from 'vue';
 import { NTag, NEmpty } from 'naive-ui';

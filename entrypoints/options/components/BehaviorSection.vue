@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import SettingField from './SettingField.vue';
 import SettingToggle from './SettingToggle.vue';
 import WinNumberInput from './WinNumberInput.vue';
-import WinSelect from './WinSelect.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 import CollapsePanel from '@/shared/components/CollapsePanel.vue';
 import type { DesktopUnavailableSettings, InterceptionScope } from '@/lib/schema';
 

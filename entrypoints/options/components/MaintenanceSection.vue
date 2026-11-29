@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import WinNumberInput from './WinNumberInput.vue';
-import WinSelect from './WinSelect.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 import { Button as WinButton, SelectorBar, SelectorBarItem, SettingsCard } from 'winuionweb';
 import SettingField from './SettingField.vue';
 import SettingsIcon from './SettingsIcon.vue';

@@ -13,7 +13,7 @@ import LanguageSection from './LanguageSection.vue';
 import SettingField from './SettingField.vue';
 import SettingsIcon from './SettingsIcon.vue';
 import SettingsDialog from './SettingsDialog.vue';
-import WinSelect from './WinSelect.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 
 const props = defineProps<{
   theme: string;

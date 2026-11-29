@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 /** Popup task list: progress of each download with pause, resume and show-in-folder. */
 import { computed, type Component } from 'vue';
-import { NButton, NIcon } from 'naive-ui';
+import { NIcon } from 'naive-ui';
+import { Button as WinButton, ProgressBar } from 'winuionweb';
 import {
   AlertCircleOutline,
   CloudDownloadOutline,
@@ -97,27 +98,34 @@ function detail(task: DesktopTask): string {
       <div class="task-row__text">
         <span class="task-row__name" :title="row.task.name">{{ row.task.name }}</span>
         <span class="task-row__detail" :title="row.detail">{{ row.detail }}</span>
-        <span class="task-row__bar" aria-hidden="true">
-          <span class="task-row__fill" :style="{ width: `${row.percent}%` }" />
-        </span>
+        <ProgressBar
+          class="task-row__bar"
+          v-bind="{
+            Value: row.percent,
+            ShowPaused: row.task.status === 'paused' || row.task.status === 'waiting',
+            ShowError: row.task.status === 'error',
+          }"
+          aria-hidden="true"
+        />
       </div>
-      <NButton
+      <WinButton
         v-if="row.action"
-        quaternary
-        circle
-        size="tiny"
         :title="row.action.label"
-        :aria-label="row.action.label"
+        v-bind="{
+          Style: 'SubtleButtonStyle',
+          Width: 32,
+          Height: 32,
+          Padding: '0',
+          'AutomationProperties.Name': row.action.label,
+        }"
         @click="run(row.action.event, row.task.gid)"
       >
-        <template #icon>
-          <NIcon>
-            <Transition name="icon-swap">
-              <component :is="row.action.icon" :key="row.action.event" />
-            </Transition>
-          </NIcon>
-        </template>
-      </NButton>
+        <NIcon :size="16" aria-hidden="true">
+          <Transition name="icon-swap">
+            <component :is="row.action.icon" :key="row.action.event" />
+          </Transition>
+        </NIcon>
+      </WinButton>
       <NIcon v-else :size="16" class="task-row__error" :title="row.detail">
         <AlertCircleOutline />
       </NIcon>
@@ -197,30 +205,11 @@ function detail(task: DesktopTask): string {
 }
 
 .task-row__bar {
-  height: 3px;
   margin-top: 2px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--color-on-surface) 10%, transparent);
 }
 
-.task-row__fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--color-primary);
-  transition:
-    width 0.3s ease-out,
-    background-color 0.2s ease;
-}
-
-.task-row--complete .task-row__fill {
-  background: color-mix(in srgb, var(--color-success) 75%, transparent);
-}
-
-.task-row--paused .task-row__fill,
-.task-row--waiting .task-row__fill {
-  background: var(--color-outline);
+.task-row--complete .task-row__bar {
+  --ProgressBarForeground: var(--color-success);
 }
 
 .task-row--error .task-row__detail,
@@ -249,7 +238,6 @@ function detail(task: DesktopTask): string {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .task-row__fill,
   .task-move,
   .task-enter-active,
   .task-leave-active {

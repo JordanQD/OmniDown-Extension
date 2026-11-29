@@ -7,6 +7,8 @@ defineProps<{
   placeholder?: string;
   password?: boolean;
   invalid?: boolean;
+  multiline?: boolean;
+  readOnly?: boolean;
 }>();
 const emit = defineEmits<{ 'update:value': [value: string] }>();
 
@@ -35,6 +37,9 @@ function update(value: string): void {
         Text: value,
         PlaceholderText: placeholder,
         BorderBrush: invalid ? 'var(--color-error)' : '',
+        AcceptsReturn: multiline,
+        TextWrapping: multiline ? 'Wrap' : 'NoWrap',
+        IsReadOnly: readOnly,
         'AutomationProperties.Name': label,
         Width: '100%',
         MinWidth: 0,

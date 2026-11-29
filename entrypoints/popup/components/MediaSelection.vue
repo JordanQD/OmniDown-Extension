@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { NAlert, NEmpty, NButton, NForm, NFormItem, NIcon, NSelect, NSpin } from 'naive-ui';
+import { NIcon } from 'naive-ui';
+import { InfoBar, ProgressRing } from 'winuionweb';
+import WinSelect from '@/shared/components/WinSelect.vue';
+import PopupAction from './PopupAction.vue';
 import { ChevronBackOutline } from '@vicons/ionicons5';
 import type { MediaItem } from '@/lib/media/messages';
 import { selectionError, type MediaSelection, type MediaTrack } from '@/lib/media/contracts';
@@ -145,14 +148,25 @@ function submit() {
         · {{ mediaSize(item.size, effectiveLocale, i18n('media_size_unknown')) }}
       </p>
     </header>
-    <NAlert v-if="unsupported" type="info" :show-icon="false">
-      {{ item.kind === 'embedded' ? i18n('media_waiting') : i18n('media_unsupported') }}
-    </NAlert>
-    <NAlert v-if="operation?.error" type="error" :show-icon="false" role="alert">{{
-      i18n(mediaFailureKey(operation.error))
-    }}</NAlert>
+    <InfoBar
+      v-if="unsupported"
+      v-bind="{
+        IsOpen: true,
+        IsClosable: false,
+        Message: item.kind === 'embedded' ? i18n('media_waiting') : i18n('media_unsupported'),
+      }"
+    />
+    <InfoBar
+      v-if="operation?.error"
+      v-bind="{
+        IsOpen: true,
+        IsClosable: false,
+        Severity: 'Error',
+        Message: i18n(mediaFailureKey(operation.error)),
+      }"
+    />
     <div v-if="pending" class="media-progress" role="status" aria-live="polite">
-      <NSpin v-if="!operation?.error" size="small" />
+      <ProgressRing v-if="!operation?.error" v-bind="{ Width: 20, Height: 20, IsActive: true }" />
       <span>{{
         operation?.state === 'submitting'
           ? i18n('media_confirming')
@@ -161,24 +175,20 @@ function submit() {
             : i18n('media_loading')
       }}</span>
     </div>
-    <NAlert
+    <InfoBar
       v-if="operation?.state === 'submitted' || item.sentToDesktop"
-      type="success"
-      :show-icon="false"
-      role="status"
-    >
-      {{ i18n('media_submitted') }}
-    </NAlert>
-    <NAlert v-if="operation?.state === 'cancelled'" type="info" :show-icon="false">{{
-      i18n('media_cancelled')
-    }}</NAlert>
-
-    <NForm
-      v-if="presentation && form && ready"
-      label-placement="top"
-      :disabled="busy"
-      @submit.prevent="submit"
-    >
+      v-bind="{
+        IsOpen: true,
+        IsClosable: false,
+        Severity: 'Success',
+        Message: i18n('media_submitted'),
+      }"
+    />
+    <InfoBar
+      v-if="operation?.state === 'cancelled'"
+      v-bind="{ IsOpen: true, IsClosable: false, Message: i18n('media_cancelled') }"
+    />
+    <form v-if="presentation && form && ready" class="media-form" @submit.prevent="submit">
       <p class="media-meta">
         {{
           presentation.live
@@ -188,101 +198,89 @@ function submit() {
               : mediaDuration(presentation.durationMs, effectiveLocale)
         }}
       </p>
-      <NFormItem :label="i18n('media_video')">
-        <NSelect
+      <div class="media-field">
+        <span>{{ i18n('media_video') }}</span>
+        <WinSelect
           v-model:value="form.videoId"
-          :options="videoOptions"
-          clearable
-          :placeholder="i18n('media_no_video')"
-          :aria-label="i18n('media_video')"
-          ><template #empty><NEmpty :description="i18n('media_none')" /></template
-        ></NSelect>
-      </NFormItem>
-      <NFormItem :label="i18n('media_audio')">
-        <NSelect
-          v-model:value="form.audioId"
-          :options="audioOptions"
+          :options="[{ value: null, label: i18n('media_no_video') }, ...videoOptions]"
           :disabled="busy"
-          clearable
-          :placeholder="i18n('media_no_audio')"
-          :aria-label="i18n('media_audio')"
-          ><template #empty><NEmpty :description="i18n('media_none')" /></template
-        ></NSelect>
-      </NFormItem>
-      <NFormItem :label="i18n('media_subtitles')">
-        <NSelect
+          :label="i18n('media_video')"
+        />
+      </div>
+      <div class="media-field">
+        <span>{{ i18n('media_audio') }}</span>
+        <WinSelect
+          v-model:value="form.audioId"
+          :options="[{ value: null, label: i18n('media_no_audio') }, ...audioOptions]"
+          :disabled="busy"
+          :label="i18n('media_audio')"
+        />
+      </div>
+      <div class="media-field">
+        <span>{{ i18n('media_subtitles') }}</span>
+        <WinSelect
           v-model:value="form.subtitleId"
-          :options="subtitleOptions"
-          clearable
-          :placeholder="i18n('media_no_subtitles')"
-          :aria-label="i18n('media_subtitles')"
-          ><template #empty><NEmpty :description="i18n('media_none')" /></template
-        ></NSelect>
-      </NFormItem>
-      <NFormItem :label="i18n('media_format')">
-        <NSelect
+          :options="[{ value: null, label: i18n('media_no_subtitles') }, ...subtitleOptions]"
+          :disabled="busy"
+          :label="i18n('media_subtitles')"
+        />
+      </div>
+      <div class="media-field">
+        <span>{{ i18n('media_format') }}</span>
+        <WinSelect
           v-model:value="form.format"
           :options="formatOptions"
-          :aria-label="i18n('media_format')"
-          ><template #empty><NEmpty :description="i18n('media_none')" /></template
-        ></NSelect>
-      </NFormItem>
-      <NAlert v-if="invalid" type="warning" :show-icon="false" role="alert">{{
-        i18n('media_invalid')
-      }}</NAlert>
-    </NForm>
+          :disabled="busy"
+          :label="i18n('media_format')"
+        />
+      </div>
+      <InfoBar
+        v-if="invalid"
+        v-bind="{
+          IsOpen: true,
+          IsClosable: false,
+          Severity: 'Warning',
+          Message: i18n('media_invalid'),
+        }"
+      />
+    </form>
     <p v-if="canInspect && !unsupported" class="media-meta">
       {{ i18n('media_inspect_hint') }}
     </p>
     <!-- Leaving sits at the start, the next step at the end, in every state. -->
     <footer class="media-actions">
-      <NButton size="small" quaternary class="media-back" @click="emit('back')">
+      <PopupAction @click="emit('back')">
         <template #icon>
           <NIcon><ChevronBackOutline /></NIcon>
         </template>
         {{ i18n('media_back') }}
-      </NButton>
+      </PopupAction>
       <span class="media-actions__space" />
       <template v-if="ready && presentation">
-        <NButton size="small" :disabled="busy" @click="emit('cancel')">{{
+        <PopupAction :disabled="busy" @click="emit('cancel')">{{
           i18n('media_cancel')
-        }}</NButton>
-        <NButton
-          size="small"
-          type="primary"
-          :disabled="busy || Boolean(invalid)"
-          :loading="busy"
-          @click="submit"
-          >{{ presentation.live ? i18n('media_record') : i18n('media_download') }}</NButton
-        >
+        }}</PopupAction>
+        <PopupAction accent :disabled="busy || Boolean(invalid)" :busy="busy" @click="submit">{{
+          presentation.live ? i18n('media_record') : i18n('media_download')
+        }}</PopupAction>
       </template>
-      <NButton
+      <PopupAction
         v-else-if="fileKind && !unsupported"
-        size="small"
-        type="primary"
-        :loading="busy"
+        accent
+        :busy="busy"
         @click="emit('downloadFile')"
-        >{{ i18n('media_download') }} · {{ i18n('media_original') }}</NButton
+        >{{ i18n('media_download') }} · {{ i18n('media_original') }}</PopupAction
       >
       <template v-else-if="!fileKind && !unsupported && operation?.state !== 'submitted'">
-        <NButton v-if="pending" size="small" :disabled="busy" @click="emit('cancel')">{{
+        <PopupAction v-if="pending" :disabled="busy" @click="emit('cancel')">{{
           i18n('media_cancel')
-        }}</NButton>
-        <NButton
-          v-if="pending && operation?.error"
-          size="small"
-          :loading="busy"
-          @click="emit('refresh')"
-          >{{ i18n('media_retry') }}</NButton
-        >
-        <NButton
-          v-if="canInspect"
-          size="small"
-          type="primary"
-          :loading="busy"
-          @click="emit('inspect')"
-          >{{ i18n('media_inspect') }}</NButton
-        >
+        }}</PopupAction>
+        <PopupAction v-if="pending && operation?.error" :busy="busy" @click="emit('refresh')">{{
+          i18n('media_retry')
+        }}</PopupAction>
+        <PopupAction v-if="canInspect" accent :busy="busy" @click="emit('inspect')">{{
+          i18n('media_inspect')
+        }}</PopupAction>
       </template>
     </footer>
   </section>
@@ -315,14 +313,6 @@ h3 {
 .media-actions__space {
   flex: 1;
 }
-/* The way out reads as a quiet link, aligned with the text above it. */
-.media-back {
-  margin-inline-start: -8px;
-  color: var(--color-on-surface-variant);
-}
-.media-back + .media-back {
-  margin-inline-start: 0;
-}
 .media-progress {
   display: flex;
   align-items: center;
@@ -330,14 +320,14 @@ h3 {
   font-size: 13px;
   min-height: 32px;
 }
-.n-form {
+.media-form,
+.media-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
-.n-form-item {
-  margin: 0;
-}
-.n-input-number {
-  width: 100%;
+
+.media-field {
+  font-size: 13px;
+  color: var(--text-secondary);
 }
 </style>

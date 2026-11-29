@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useI18n } from '@/shared/i18n/engine';
 import { SUPPORTED_LOCALES, type LocaleEntry } from '@/shared/i18n/locales';
 import SettingField from './SettingField.vue';
-import WinSelect from './WinSelect.vue';
+import WinSelect from '@/shared/components/WinSelect.vue';
 
 const { t, effectiveLocale } = useI18n();
 const props = defineProps<{ locale: string }>();

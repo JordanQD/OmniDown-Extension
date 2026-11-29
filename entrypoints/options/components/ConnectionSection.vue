@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import WinNumberInput from './WinNumberInput.vue';
-import WinTextInput from './WinTextInput.vue';
+import WinTextInput from '@/shared/components/WinTextInput.vue';
 import SettingField from './SettingField.vue';
 
 /** Connection settings section. */

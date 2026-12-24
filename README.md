@@ -44,16 +44,9 @@
 
 ## Installation
 
-### Windows appearance without launching OmniDown
+### Following Windows appearance
 
-For a local x64 build, use PowerShell 7 and the .NET SDK to publish and register the native messaging host once per Windows user. Chrome, Edge, and Firefox start the host when the extension reads Windows color, theme, or language preferences.
-
-```powershell
-dotnet publish native/WindowsSystemPreferencesHost/WindowsSystemPreferencesHost.csproj -c Release -r win-x64 --self-contained
-./scripts/register-windows-preferences-host.ps1
-```
-
-Keep the published host at its registered path. After reloading the extension, choose **System** for theme, color, and language in its settings. Download handoff still uses the desktop application's API.
+When OmniDown is running, its local Extension API can supply the Windows color, theme, and language preferences. With OmniDown closed, the extension uses the browser's light or dark preference and UI language, and uses the default accent in System color mode. You can still choose a preset or custom accent.
 
 ### Upstream Rayburst Connect packages
 

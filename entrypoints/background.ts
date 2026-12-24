@@ -1,5 +1,4 @@
 import { respondWith } from '@/lib/messaging';
-import { readSystemUiPreferences } from '@/lib/system-ui';
 import { MediaApiError } from '@/lib/api';
 import { browser, type Browser } from 'wxt/browser';
 import { DownloadOrchestrator, type DownloadCandidate } from '@/lib/download/orchestrator';
@@ -139,9 +138,7 @@ export default defineBackground(() => {
 
   async function refreshBackgroundLocale(): Promise<void> {
     if (localePreference === 'auto') {
-      const preferences = await readSystemUiPreferences(() =>
-        desktopClient.readSystemUiPreferences(),
-      );
+      const preferences = await desktopClient.readSystemUiPreferences();
       if (localePreference === 'auto') {
         bgI18n.setLocale(resolvePreferredLocale(preferences?.languages) ?? effectiveLocale('auto'));
       }

@@ -30,6 +30,7 @@ export default defineConfig({
   },
   zip: {
     artifactTemplate: '{{name}}-{{version}}-{{browser}}-mv3.zip',
+    excludeSources: ['native/WindowsSystemPreferencesHost/**'],
   },
   manifest: ({ browser, mode }) => buildExtensionManifest(browser, mode),
   vite: () => ({

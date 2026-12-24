@@ -1,7 +1,6 @@
 import { onScopeDispose, shallowRef } from 'vue';
 import { DesktopApiClient, type SystemUiPreferences } from '@/lib/api';
 import { loadConnectionConfig, loadUiPrefs } from '@/lib/storage';
-import { readSystemUiPreferences } from '@/lib/system-ui';
 import { usePolling } from './use-polling';
 
 export const systemUiPreferences = shallowRef<SystemUiPreferences | null>(null);
@@ -15,10 +14,8 @@ export function watchSystemUiPreferences(): void {
         return true;
       }
 
-      const values = await readSystemUiPreferences(async () => {
-        const client = new DesktopApiClient(await loadConnectionConfig());
-        return client.readSystemUiPreferences();
-      });
+      const client = new DesktopApiClient(await loadConnectionConfig());
+      const values = await client.readSystemUiPreferences();
       systemUiPreferences.value = values;
       return values !== null;
     },

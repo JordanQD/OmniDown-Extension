@@ -49,7 +49,13 @@ export function buildExtensionManifest(browser: string, mode = 'production') {
     host_permissions: [...LOOPBACK_HOST_PERMISSIONS, ...BROAD_DOWNLOAD_ORIGINS],
     optional_host_permissions: [],
     ...(browser === 'firefox'
-      ? { sidebar_action: { default_panel: 'media.html', default_title: 'OmniDown' } }
+      ? {
+          sidebar_action: {
+            default_panel: 'media.html',
+            default_title: 'OmniDown',
+            open_at_install: false,
+          },
+        }
       : { side_panel: { default_path: 'media.html' } }),
     ...(browser === 'firefox'
       ? {

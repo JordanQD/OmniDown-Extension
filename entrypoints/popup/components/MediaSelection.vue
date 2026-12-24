@@ -289,6 +289,7 @@ function submit() {
 <style scoped>
 .media-selection {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 h3 {
@@ -309,6 +310,7 @@ h3 {
   align-items: center;
   gap: 8px;
   padding-top: 4px;
+  min-width: 0;
 }
 .media-actions__space {
   flex: 1;
@@ -323,6 +325,7 @@ h3 {
 .media-form,
 .media-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 

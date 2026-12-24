@@ -2,14 +2,27 @@ html.theme-light,
 html.theme-dark,
 .win-theme-scope.options-root,
 .win-theme-scope.popup-root {
+  --accent: var(--color-accent, var(--color-primary));
   --accent-base: var(--color-accent, var(--color-primary));
+  --accent-default: var(--color-accent, var(--color-primary));
+  --accent-hover: var(--color-accent-hover, var(--color-accent));
+  --accent-secondary: var(--color-accent-hover, var(--color-accent));
+  --accent-pressed: var(--color-accent-pressed, var(--color-accent));
+  --accent-tertiary: var(--color-accent-pressed, var(--color-accent));
   --accent-label: var(--color-on-accent, var(--color-on-primary));
-  --accent-hover: color-mix(in srgb, var(--accent-base) 88%, var(--accent-label));
-  --accent-pressed: color-mix(in srgb, var(--accent-base) 76%, var(--accent-label));
+  --accent-text: var(--color-accent-text, var(--color-accent));
+  --accent-text-secondary: var(--color-accent-text-secondary, var(--color-accent-text));
   --AccentFillColorDefaultBrush: var(--accent-base);
   --AccentFillColorSecondaryBrush: var(--accent-hover);
   --AccentFillColorTertiaryBrush: var(--accent-pressed);
+  --AccentTextFillColorPrimaryBrush: var(--color-accent-text, var(--accent-base));
+  --AccentTextFillColorSecondaryBrush: var(--color-accent-text-secondary, var(--accent-base));
+  --AccentTextFillColorTertiaryBrush: var(--color-accent-text-tertiary, var(--accent-base));
   --TextOnAccentFillColorPrimaryBrush: var(--accent-label);
+  --TextOnAccentFillColorSecondaryBrush: var(--color-on-accent-secondary, var(--accent-label));
+  --SystemControlBackgroundAccentBrush: var(--accent-base);
+  --SystemControlForegroundAccentBrush: var(--color-accent-text, var(--accent-base));
+  --SystemControlHighlightAccentBrush: var(--accent-base);
 }
 
 /* Match the Gallery's per-edge elevation borders in the published 0.1.0 controls. */

@@ -276,7 +276,7 @@ const UiPrefsSchema = lenient(
     theme: z.enum(['system', 'light', 'dark']).catch('system'),
     colorScheme: z.preprocess(
       normalizeAccentPreference,
-      z.union([z.literal('system'), AccentColorSchema]).catch('system'),
+      AccentColorSchema.catch('#0078D7'),
     ),
     customAccent: AccentColorSchema.optional().catch(undefined),
     locale: z.string().catch('auto'),

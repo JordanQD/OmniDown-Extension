@@ -20,12 +20,20 @@ export default defineContentScript({
     let disposed = false;
     let sessionId: unknown;
     const players = createPlayerControls();
+    function safeSendMessage(payload: unknown): Promise<unknown> {
+      if (disposed || ctx.isInvalid) return Promise.resolve(undefined);
+      try {
+        return browser.runtime.sendMessage(payload).catch(() => undefined);
+      } catch {
+        return Promise.resolve(undefined);
+      }
+    }
     function configure(value: unknown) {
+      if (disposed || ctx.isInvalid) return;
       settings = parseDownloadSettings(value);
-      if (settings.mediaDiscovery.enabled)
-        void browser.runtime.sendMessage({ type: 'MEDIA_FRAME_READY' }).catch(() => undefined);
+      if (settings.mediaDiscovery.enabled) void safeSendMessage({ type: 'MEDIA_FRAME_READY' });
       if (settings.mediaDiscovery.enabled && !observer && !disposed)
-        observer = observePageMedia((message) => browser.runtime.sendMessage(message));
+        observer = observePageMedia((message) => safeSendMessage(message));
       if (!settings.mediaDiscovery.enabled) {
         window.postMessage(
           { channel: 'rayburst-control', mode: 'stop', sessionId },
@@ -35,9 +43,16 @@ export default defineContentScript({
         observer = undefined;
       }
     }
-    void browser.storage.local.get('settings').then((data) => {
-      if (!disposed) configure(data.settings);
-    });
+    try {
+      void browser.storage.local
+        .get('settings')
+        .then((data) => {
+          if (!disposed && !ctx.isInvalid) configure(data.settings);
+        })
+        .catch(() => undefined);
+    } catch {
+      // Extension context may already be invalidated on reload.
+    }
     const changed: Parameters<typeof browser.storage.local.onChanged.addListener>[0] = (
       changes,
     ) => {
@@ -81,7 +96,7 @@ export default defineContentScript({
         let payload = data;
         if (data.type === 'chunk')
           payload = { ...(await encodeCaptureChunk(data)), sessionId: data.sessionId };
-        const result: unknown = await browser.runtime.sendMessage({
+        const result: unknown = await safeSendMessage({
           type: 'MEDIA_SCRIPT_DATA',
           data: payload,
         });
@@ -104,7 +119,7 @@ export default defineContentScript({
     const click = createExternalProtocolClickHandler({
       shouldIntercept: (link) => settings.enabled && settings.interceptionScope[link.protocol],
       sendProtocol: async ({ protocol, url }): Promise<ExternalProtocolDisposition> => {
-        const response: unknown = await browser.runtime.sendMessage({
+        const response: unknown = await safeSendMessage({
           type: 'HANDLE_EXTERNAL_PROTOCOL',
           protocol,
           url,
@@ -130,7 +145,7 @@ export default defineContentScript({
         const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
         const url =
           link instanceof HTMLAnchorElement && /^https?:/i.test(link.href) ? link.href : '';
-        void browser.runtime.sendMessage({ type: 'BYPASS_DOWNLOAD', url }).catch(() => undefined);
+        void safeSendMessage({ type: 'BYPASS_DOWNLOAD', url });
       },
       { capture: true },
     );
@@ -138,8 +153,16 @@ export default defineContentScript({
     ctx.onInvalidated(() => {
       disposed = true;
       observer?.stop();
-      browser.storage.local.onChanged.removeListener(changed);
-      browser.runtime.onMessage.removeListener(message);
+      try {
+        browser.storage.local.onChanged.removeListener(changed);
+      } catch {
+        // Already disconnected when extension context is invalidated.
+      }
+      try {
+        browser.runtime.onMessage.removeListener(message);
+      } catch {
+        // Already disconnected when extension context is invalidated.
+      }
     });
   },
 });

@@ -8,7 +8,6 @@ import {
 } from 'winuionweb';
 import { WINDOWS_ACCENT_COLORS } from '@/lib/windows-colors';
 import { useI18n } from '@/shared/i18n/engine';
-import { systemUiPreferences } from '@/shared/system-ui';
 import LanguageSection from './LanguageSection.vue';
 import SettingField from './SettingField.vue';
 import SettingsIcon from './SettingsIcon.vue';
@@ -32,22 +31,9 @@ const themeOptions = computed(() => [
   { value: 'light', label: t('options_theme_light', 'Light') },
   { value: 'dark', label: t('options_theme_dark', 'Dark') },
 ]);
-const colorOptions = computed(
-  () =>
-    [
-      { value: 'system', label: t('options_theme_system', 'System') },
-      { value: 'custom', label: t('options_color_custom', 'Custom') },
-    ] as const,
-);
-const colorMode = computed(() => (props.colorScheme === 'system' ? 'system' : 'custom'));
 const expanded = ref(true);
 const pickerOpen = ref(false);
 const pickerColor = ref('');
-
-function setColorMode(mode: 'system' | 'custom'): void {
-  pickerOpen.value = false;
-  emit('update:colorScheme', mode === 'system' ? 'system' : (props.customAccent ?? '#0078D7'));
-}
 
 function choosePreset(color: string): void {
   pickerColor.value = color;
@@ -55,10 +41,7 @@ function choosePreset(color: string): void {
 }
 
 function openPicker(): void {
-  pickerColor.value =
-    props.colorScheme === 'system'
-      ? (systemUiPreferences.value?.accent ?? props.customAccent ?? '#0078D7')
-      : props.colorScheme;
+  pickerColor.value = props.colorScheme || props.customAccent || '#0078D7';
   pickerOpen.value = true;
 }
 
@@ -99,15 +82,6 @@ function setExpanded(value: boolean): void {
       v-on="{ 'update:IsExpanded': setExpanded }"
     >
       <template #HeaderIcon><SettingsIcon name="color" /></template>
-      <template #HeaderControls>
-        <WinSelect
-          class="accent-mode-select"
-          :value="colorMode"
-          :options="colorOptions"
-          :label="t('options_color_scheme', 'Color Scheme')"
-          @update:value="setColorMode"
-        />
-      </template>
       <div class="accent-content">
         <div
           class="windows-swatches"

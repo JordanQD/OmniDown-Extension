@@ -214,7 +214,7 @@ export function buildThemeOverrides(seedHex: string, isDark: boolean): GlobalThe
 export function useAppTheme() {
   const bootstrapped = bootstrappedPrefs;
   const mode = ref<ThemePreference>(bootstrapped?.theme ?? 'system');
-  const colorSchemeId = ref<UiPrefs['colorScheme']>(bootstrapped?.colorScheme ?? 'system');
+  const colorSchemeId = ref<UiPrefs['colorScheme']>(bootstrapped?.colorScheme ?? '#0078D7');
 
   const mql = window.matchMedia('(prefers-color-scheme: dark)');
   const systemDark = ref(mql.matches);
@@ -233,11 +233,7 @@ export function useAppTheme() {
     ),
   );
   const isDark = computed(() => themeClass.value === 'dark');
-  const seedHex = computed(() =>
-    colorSchemeId.value === 'system' && systemUiPreferences.value
-      ? systemUiPreferences.value.accent
-      : resolveAccentSeed(colorSchemeId.value),
-  );
+  const seedHex = computed(() => resolveAccentSeed(colorSchemeId.value));
 
   watchEffect(() => {
     applyThemeToDocument(themeClass.value, seedHex.value);

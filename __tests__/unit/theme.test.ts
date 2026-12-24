@@ -3,11 +3,19 @@ import { argbFromHex, Hct, Contrast } from '@material/material-color-utilities';
 import { createThemeVars } from '@/shared/theme';
 
 describe('Rayburst Connect theme', () => {
-  it('preserves the selected accent and gives its label contrast in both modes', () => {
-    for (const isDark of [false, true]) {
-      for (const hex of ['#0063B1', '#888888', '#F0E050']) {
-        const vars = createThemeVars({ seedHex: hex, isDark });
-        expect(vars['--color-accent']).toBe(hex.toLowerCase());
+  it('maps the selected accent differently in light and dark modes with readable contrast', () => {
+    for (const hex of ['#0078D7', '#0063B1', '#888888', '#F0E050']) {
+      const light = createThemeVars({ seedHex: hex, isDark: false });
+      const dark = createThemeVars({ seedHex: hex, isDark: true });
+      expect(light['--SystemAccentColor']).toBe(hex.toLowerCase());
+      expect(dark['--SystemAccentColor']).toBe(hex.toLowerCase());
+      expect(light['--color-accent']).not.toBe(dark['--color-accent']);
+
+      const lightTone = Hct.fromInt(argbFromHex(light['--color-accent']!)).tone;
+      const darkTone = Hct.fromInt(argbFromHex(dark['--color-accent']!)).tone;
+      expect(darkTone).toBeGreaterThan(lightTone);
+
+      for (const vars of [light, dark]) {
         const accent = Hct.fromInt(argbFromHex(vars['--color-accent']!)).tone;
         const label = Hct.fromInt(argbFromHex(vars['--color-on-accent']!)).tone;
         expect(Contrast.ratioOfTones(accent, label)).toBeGreaterThanOrEqual(4.5);

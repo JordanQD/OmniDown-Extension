@@ -4,14 +4,101 @@ import {
   themeFromSourceColor,
   CorePalette,
   Contrast,
+  Hct,
   customColor,
-  lstarFromArgb,
   type Theme,
 } from '@material/material-color-utilities';
 import type { UiPrefs } from '@/lib/schema';
 
+export const DEFAULT_WINDOWS_ACCENT = '#0078D7';
+
 export function resolveAccentSeed(scheme: UiPrefs['colorScheme']): string {
-  return scheme === 'system' ? '#7B3ED1' : scheme;
+  return scheme === 'system' ? DEFAULT_WINDOWS_ACCENT : scheme;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+}
+
+function withAlpha(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+  else h = ((rn - gn) / d + 4) / 6;
+  return [h * 360, s, l];
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hn = ((h % 360) + 360) % 360;
+  const sn = Math.min(1, Math.max(0, s));
+  const ln = Math.min(1, Math.max(0, l));
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+  const m = ln - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hn < 60) [r, g, b] = [c, x, 0];
+  else if (hn < 120) [r, g, b] = [x, c, 0];
+  else if (hn < 180) [r, g, b] = [0, c, x];
+  else if (hn < 240) [r, g, b] = [0, x, c];
+  else if (hn < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const toByte = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+  return `#${toByte(r)}${toByte(g)}${toByte(b)}`;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/**
+ * Derive a WinUI 3 / Windows 11 6-step accent ramp (Light3..Light1, Base, Dark1..Dark3)
+ * using HSL lightness steps while preserving saturation so Dark mode Light2/Light3
+ * stay crisp and vivid (e.g. #0078D7 -> ~#57B2FF / #99D1FF) and Light mode Dark1
+ * stays rich (e.g. ~#0065B8).
+ */
+export function buildWinUiAccentRamp(seedHex: string) {
+  const base = hexFromArgb(argbFromHex(seedHex));
+  const [r, g, b] = hexToRgb(base);
+  const [h, s, l] = rgbToHsl(r, g, b);
+
+  // Subtle cyan shift on Windows blue accents matches Win11's native ramp feel.
+  const lightHue = h >= 195 && h <= 225 ? h - 7 : h;
+
+  const light1 = hslToHex(lightHue, Math.min(1, s * 1.02), clamp(l + 0.12, 0.52, 0.62));
+  const light2 = hslToHex(lightHue, Math.min(1, s * 1.05), clamp(l + 0.25, 0.65, 0.72));
+  const light3 = hslToHex(lightHue, Math.min(1, s * 1.02), clamp(l + 0.38, 0.78, 0.85));
+
+  const dark1 = hslToHex(h, s, clamp(l - 0.06, 0.28, 0.39));
+  const dark2 = hslToHex(h, s, clamp(l - 0.13, 0.21, 0.31));
+  const dark3 = hslToHex(h, s, clamp(l - 0.2, 0.15, 0.24));
+
+  return { base, light1, light2, light3, dark1, dark2, dark3 };
+}
+
+function pickOnAccent(fillHex: string): { primary: string; secondary: string } {
+  const tone = Hct.fromInt(argbFromHex(fillHex)).tone;
+  const whiteContrast = Contrast.ratioOfTones(tone, 100);
+  const blackContrast = Contrast.ratioOfTones(tone, 0);
+  return blackContrast >= whiteContrast
+    ? { primary: '#000000', secondary: 'rgba(0, 0, 0, 0.5)' }
+    : { primary: '#ffffff', secondary: 'rgba(255, 255, 255, 0.7)' };
 }
 
 // ─── M3 Palette → CSS Variables ─────────────────────────
@@ -90,12 +177,28 @@ interface ThemeVarsInput {
 /** Generate every themed CSS custom property for a seed + mode. */
 export function createThemeVars({ seedHex, isDark }: ThemeVarsInput): Record<string, string> {
   const accent = argbFromHex(seedHex);
+  const ramp = buildWinUiAccentRamp(seedHex);
+  const fillDefault = isDark ? ramp.light2 : ramp.dark1;
+  const onAccent = pickOnAccent(fillDefault);
   const m3Theme = themeFromSourceColor(accent);
   const scheme = isDark ? m3Theme.schemes.dark : m3Theme.schemes.light;
   const json = scheme.toJSON() as Record<string, number>;
   const vars: Record<string, string> = {
-    '--color-accent': hexFromArgb(accent),
-    '--color-on-accent': lstarFromArgb(accent) >= 50 ? '#000000' : '#ffffff',
+    '--SystemAccentColor': ramp.base,
+    '--SystemAccentColorLight1': ramp.light1,
+    '--SystemAccentColorLight2': ramp.light2,
+    '--SystemAccentColorLight3': ramp.light3,
+    '--SystemAccentColorDark1': ramp.dark1,
+    '--SystemAccentColorDark2': ramp.dark2,
+    '--SystemAccentColorDark3': ramp.dark3,
+    '--color-accent': fillDefault,
+    '--color-accent-hover': withAlpha(fillDefault, 0.9),
+    '--color-accent-pressed': withAlpha(fillDefault, 0.8),
+    '--color-accent-text': isDark ? ramp.light3 : ramp.dark2,
+    '--color-accent-text-secondary': isDark ? ramp.light3 : ramp.dark3,
+    '--color-accent-text-tertiary': fillDefault,
+    '--color-on-accent': onAccent.primary,
+    '--color-on-accent-secondary': onAccent.secondary,
   };
 
   for (const [mcuKey, cssVar] of Object.entries(MCU_TO_CSS)) {

@@ -98,9 +98,10 @@ describe('persisted schema repair', () => {
     expect(parseUiPrefs(null)).toEqual(DEFAULT_UI_PREFS);
     expect(parseUiPrefs({ theme: 'dark', colorScheme: 1, locale: 'zh_CN' })).toEqual({
       theme: 'dark',
-      colorScheme: 'system',
+      colorScheme: '#0078D7',
       locale: 'zh_CN',
     });
+    expect(parseUiPrefs({ colorScheme: 'system' }).colorScheme).toBe('#0078D7');
     expect(parseUiPrefs({ colorScheme: 'rayburst' }).colorScheme).toBe('#744DA9');
     expect(parseUiPrefs({ colorScheme: '#ffb900' }).colorScheme).toBe('#FFB900');
     expect(parseUiPrefs({ colorScheme: '#123abc', customAccent: '#123abc' })).toMatchObject({

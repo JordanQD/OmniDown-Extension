@@ -29,7 +29,7 @@ export default defineConfig({
     server: { port: 3026 },
   },
   zip: {
-    artifactTemplate: '{{name}}-{{version}}-{{browser}}-mv3.zip',
+    artifactTemplate: 'OmniDown-Connect-{{version}}-{{browser}}-mv3.zip',
     excludeSources: ['native/WindowsSystemPreferencesHost/**'],
   },
   manifest: ({ browser, mode }) => buildExtensionManifest(browser, mode),

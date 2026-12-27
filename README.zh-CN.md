@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/JordanQD/OmniDown-Extension/releases"><img src="https://img.shields.io/github/v/release/JordanQD/OmniDown-Extension?include_prereleases&label=Release" alt="Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Manifest-V3-0078D6.svg" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Built%20with-WXT%20%2B%20Vue%203-42b883.svg" alt="WXT + Vue 3" />
@@ -21,7 +22,13 @@
 
 ---
 
-> **OmniDown Connect** 基于 [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect) 适配，专为 Windows 端 **[OmniDown](https://github.com/JordanQD/OmniDown)** 打造（`connect-v2` 分支）。扩展仅与本机 `127.0.0.1`（默认端口 `16800`）上的 OmniDown 扩展 API 通信，**零遥测、不上传任何数据**。
+> **OmniDown Connect** 基于 [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect) 适配，专为 Windows 端 **[OmniDown](https://github.com/JordanQD/OmniDown)** 打造。扩展仅与本机 `127.0.0.1`（默认端口 `16800`）上的 OmniDown 扩展 API 通信，**零遥测、不上传任何数据**。
+
+## 界面预览
+
+| 弹出面板 | 扩展设置 |
+| --- | --- |
+| ![OmniDown Connect 弹出面板](docs/assets/popup.png) | ![OmniDown Connect 设置页](docs/assets/settings.png) |
 
 ## 主要特性
 
@@ -36,33 +43,34 @@
 
 ---
 
-## 构建与安装
+## 安装方法
 
-### 环境要求
-- 已安装并运行 Windows 端 [OmniDown](https://github.com/JordanQD/OmniDown/releases)
-- [Node.js](https://nodejs.org/) 22+ / 24 LTS
-- [pnpm](https://pnpm.io/) 10+
+### 方式一：直接下载预构建压缩包（推荐，无需开发环境）
 
-### 从源码构建
+1. 前往 [GitHub Releases](https://github.com/JordanQD/OmniDown-Extension/releases) 下载对应浏览器的压缩包：
+   - **Chrome / Edge**：`OmniDown-Connect-*-chromium-mv3.zip`
+   - **Firefox**：`OmniDown-Connect-*-firefox-mv3.zip`
+2. 将压缩包**解压到一个固定文件夹**（加载后请勿删除该文件夹）。
+3. 在浏览器中加载扩展：
+   - **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`）→ 开启**开发者模式** → 点击**加载已解压的扩展程序** → 选择刚才解压出的文件夹。
+   - **Firefox**：打开 `about:debugging#/runtime/this-firefox` → 点击**临时载入附加组件…** → 选择解压目录中的 `manifest.json`。
+
+### 方式二：从源码构建
 
 ```bash
-git clone -b connect-v2 https://github.com/JordanQD/OmniDown-Extension.git
+git clone https://github.com/JordanQD/OmniDown-Extension.git
 cd OmniDown-Extension
 pnpm install
 
-# Chrome / Edge
+# Chrome / Edge → .output/chromium-mv3
 pnpm build
 
-# Firefox
+# Firefox → .output/firefox-mv3
 pnpm build:firefox
 ```
 
-### 加载到浏览器
-- **Chrome / Edge**：打开 `chrome://extensions`（或 `edge://extensions`）→ 开启**开发者模式** → 点击**加载已解压的扩展程序** → 选择 `.output/chromium-mv3` 目录。
-- **Firefox**：打开 `about:debugging#/runtime/this-firefox` → 点击**临时载入附加组件…** → 选择 `.output/firefox-mv3/manifest.json`。
-
 ### 连接 OmniDown
-1. 启动 **OmniDown**，打开 **设置 → 高级 → 浏览器扩展 API**。
+1. 启动 **[OmniDown](https://github.com/JordanQD/OmniDown/releases)**，打开 **设置 → 高级 → 浏览器扩展 API**。
 2. 复制其中的 **API 端口**（默认 `16800`）与 **API 密钥**。
 3. 打开 **OmniDown Connect → 选项**，填入端口与密钥即可连接。
 
@@ -102,6 +110,7 @@ pnpm build:firefox
 | `pnpm build` | 生产构建 → `.output/chromium-mv3/` |
 | `pnpm build:firefox` | 生产构建 → `.output/firefox-mv3/` |
 | `pnpm zip` | 打包 Chromium `.zip` |
+| `pnpm zip:firefox` | 打包 Firefox `.zip` |
 | `pnpm test` | 运行单元测试与集成测试（Vitest） |
 | `pnpm compile` | TypeScript 类型检查（`vue-tsc --noEmit`） |
 | `pnpm lint` | 运行 ESLint |

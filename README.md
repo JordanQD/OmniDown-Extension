@@ -13,6 +13,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/JordanQD/OmniDown-Extension/releases"><img src="https://img.shields.io/github/v/release/JordanQD/OmniDown-Extension?include_prereleases&label=Release" alt="Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <img src="https://img.shields.io/badge/Manifest-V3-0078D6.svg" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Built%20with-WXT%20%2B%20Vue%203-42b883.svg" alt="WXT + Vue 3" />
@@ -21,7 +22,13 @@
 
 ---
 
-> **OmniDown Connect** is adapted from [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect) specifically for **[OmniDown](https://github.com/JordanQD/OmniDown)** on Windows (`connect-v2` branch). It communicates strictly with the local OmniDown Extension API on `127.0.0.1` (default port `16800`) and collects **zero telemetry**.
+> **OmniDown Connect** is adapted from [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect) specifically for **[OmniDown](https://github.com/JordanQD/OmniDown)** on Windows. It communicates strictly with the local OmniDown Extension API on `127.0.0.1` (default port `16800`) and collects **zero telemetry**.
+
+## Screenshots
+
+| Popup Dashboard | Settings |
+| --- | --- |
+| ![OmniDown Connect Popup](docs/assets/popup.png) | ![OmniDown Connect Settings](docs/assets/settings.png) |
 
 ## Features
 
@@ -36,33 +43,34 @@
 
 ---
 
-## Installation (From Source)
+## Installation
 
-### Prerequisites
-- [OmniDown](https://github.com/JordanQD/OmniDown/releases) installed and running on Windows
-- [Node.js](https://nodejs.org/) 22+ / 24 LTS
-- [pnpm](https://pnpm.io/) 10+
+### Option 1: Pre-built Package from GitHub Releases (Recommended)
 
-### Build
+No Node.js or build tools required:
+
+1. Download `OmniDown-Connect-*-chromium-mv3.zip` (for Chrome / Edge) or `OmniDown-Connect-*-firefox-mv3.zip` (for Firefox) from [GitHub Releases](https://github.com/JordanQD/OmniDown-Extension/releases).
+2. **Extract the `.zip`** into a permanent folder (do not delete this folder after loading).
+3. Load the extension in your browser:
+   - **Chrome / Edge**: Open `chrome://extensions` (or `edge://extensions`) → enable **Developer mode** → click **Load unpacked** → select the extracted folder.
+   - **Firefox**: Open `about:debugging#/runtime/this-firefox` → click **Load Temporary Add-on...** → select `manifest.json` inside the extracted folder.
+
+### Option 2: Build from Source
 
 ```bash
-git clone -b connect-v2 https://github.com/JordanQD/OmniDown-Extension.git
+git clone https://github.com/JordanQD/OmniDown-Extension.git
 cd OmniDown-Extension
 pnpm install
 
-# Chrome / Edge
+# Chrome / Edge → .output/chromium-mv3
 pnpm build
 
-# Firefox
+# Firefox → .output/firefox-mv3
 pnpm build:firefox
 ```
 
-### Load into Browser
-- **Chrome / Edge**: Open `chrome://extensions` (or `edge://extensions`) → enable **Developer mode** → click **Load unpacked** → select `.output/chromium-mv3`.
-- **Firefox**: Open `about:debugging#/runtime/this-firefox` → click **Load Temporary Add-on...** → select `.output/firefox-mv3/manifest.json`.
-
 ### Connect to OmniDown
-1. Launch **OmniDown** and open **Settings → Advanced → Browser Extension API**.
+1. Launch **[OmniDown](https://github.com/JordanQD/OmniDown/releases)** and open **Settings → Advanced → Browser Extension API**.
 2. Copy the **API Port** (default `16800`) and **API Secret**.
 3. Open **OmniDown Connect → Options**, enter the port and secret, and verify the connection status.
 
@@ -102,6 +110,7 @@ No. All settings, diagnostics, and discovered media state remain local on your m
 | `pnpm build` | Production build → `.output/chromium-mv3/` |
 | `pnpm build:firefox` | Production build → `.output/firefox-mv3/` |
 | `pnpm zip` | Package Chromium `.zip` |
+| `pnpm zip:firefox` | Package Firefox `.zip` |
 | `pnpm test` | Run unit & integration tests (Vitest) |
 | `pnpm compile` | TypeScript type check (`vue-tsc --noEmit`) |
 | `pnpm lint` | Run ESLint |

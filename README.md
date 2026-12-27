@@ -47,7 +47,7 @@
 
 ### Option 1: Pre-built Package from GitHub Releases (Recommended)
 
-No Node.js or build tools required:
+No Node.js or build tools required. See **[docs/INSTALL.md](docs/INSTALL.md)** for the full step-by-step guide (Chinese), or follow the quick steps below:
 
 1. Download `OmniDown-Connect-*-chromium-mv3.zip` (for Chrome / Edge) or `OmniDown-Connect-*-firefox-mv3.zip` (for Firefox) from [GitHub Releases](https://github.com/JordanQD/OmniDown-Extension/releases).
 2. **Extract the `.zip`** into a permanent folder (do not delete this folder after loading).
@@ -123,3 +123,6 @@ No. All settings, diagnostics, and discovered media state remain local on your m
 
 - Licensed under the [MIT License](LICENSE).
 - Forked and adapted from [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect) (Copyright © 2025-present AnInsomniacy).
+- WinUI web styling and accent color references:
+  - [Furry-Xiyi/WinUIonWeb](https://github.com/Furry-Xiyi/WinUIonWeb)
+  - [winuihub/winonweb](https://github.com/winuihub/winonweb)

@@ -47,6 +47,8 @@
 
 ### 方式一：直接下载预构建压缩包（推荐，无需开发环境）
 
+完整图文步骤与更新方法请参阅 **[安装教程](docs/INSTALL.md)**，也可按以下简要步骤操作：
+
 1. 前往 [GitHub Releases](https://github.com/JordanQD/OmniDown-Extension/releases) 下载对应浏览器的压缩包：
    - **Chrome / Edge**：`OmniDown-Connect-*-chromium-mv3.zip`
    - **Firefox**：`OmniDown-Connect-*-firefox-mv3.zip`
@@ -123,3 +125,6 @@ pnpm build:firefox
 
 - 采用 [MIT License](LICENSE) 开源许可。
 - 基于 [AnInsomniacy/rayburst-connect](https://github.com/AnInsomniacy/rayburst-connect)（Copyright © 2025-present AnInsomniacy）衍生适配。
+- WinUI 网页组件与主题色参考：
+  - [Furry-Xiyi/WinUIonWeb](https://github.com/Furry-Xiyi/WinUIonWeb)
+  - [winuihub/winonweb](https://github.com/winuihub/winonweb)
